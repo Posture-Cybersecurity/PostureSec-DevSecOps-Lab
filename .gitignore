@@ -4,11 +4,15 @@ dist/
 *.log
 
 # Terraform
+**/.terraform/
 terraform/.terraform/
 terraform/*.tfstate
 terraform/*.tfstate.backup
 terraform/.terraform.lock.hcl
 terraform/crash.log
+*.tfstate
+*.tfstate.*
+*.tfplan
 
 # Docker
 *.tar

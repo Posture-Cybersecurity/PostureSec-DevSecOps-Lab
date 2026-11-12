@@ -11,7 +11,7 @@ terraform {
   backend "s3" {
     bucket         = "posturesec-tfstate-637551066935"
     key            = "eks/terraform.tfstate"
-    region         = "us-east-1"
+    region         = "eu-west-2"
     dynamodb_table = "posturesec-tf-lock"
     encrypt        = true
   }
