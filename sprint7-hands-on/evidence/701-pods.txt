@@ -1,0 +1,8 @@
+NAME                                                READY   STATUS    RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES
+argocd-application-controller-0                     1/1     Running   0          35h   10.244.0.30   posturesec-control-plane   <none>           <none>
+argocd-applicationset-controller-794bb95c9d-ztvzz   1/1     Running   0          35h   10.244.0.24   posturesec-control-plane   <none>           <none>
+argocd-dex-server-66cf64bfcf-cjrl4                  1/1     Running   0          35h   10.244.0.25   posturesec-control-plane   <none>           <none>
+argocd-notifications-controller-5878c8d644-kr94b    1/1     Running   0          35h   10.244.0.26   posturesec-control-plane   <none>           <none>
+argocd-redis-5869b7547-xvkxm                        1/1     Running   0          35h   10.244.0.27   posturesec-control-plane   <none>           <none>
+argocd-repo-server-7d55cc466b-7qwtp                 1/1     Running   0          35h   10.244.0.28   posturesec-control-plane   <none>           <none>
+argocd-server-85b849c688-wdrrk                      1/1     Running   0          35h   10.244.0.29   posturesec-control-plane   <none>           <none>

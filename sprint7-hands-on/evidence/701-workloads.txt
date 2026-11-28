@@ -1,0 +1,10 @@
+NAME                                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/argocd-applicationset-controller   1/1     1            1           35h
+deployment.apps/argocd-dex-server                  1/1     1            1           35h
+deployment.apps/argocd-notifications-controller    1/1     1            1           35h
+deployment.apps/argocd-redis                       1/1     1            1           35h
+deployment.apps/argocd-repo-server                 1/1     1            1           35h
+deployment.apps/argocd-server                      1/1     1            1           35h
+
+NAME                                             READY   AGE
+statefulset.apps/argocd-application-controller   1/1     35h

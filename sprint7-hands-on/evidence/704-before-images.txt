@@ -1,0 +1,3 @@
+posturesec-backend	ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-backend:ab0403d
+posturesec-db	public.ecr.aws/docker/library/postgres:16-alpine
+posturesec-frontend	ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:ab0403d

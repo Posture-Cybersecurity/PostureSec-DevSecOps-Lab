@@ -1,0 +1,5 @@
+t_sec,replicas,ready,sync,health
+0,5,2,OutOfSync,Progressing
+5,2,2,Synced,Healthy
+10,2,2,Synced,Healthy
+15,2,2,Synced,Healthy

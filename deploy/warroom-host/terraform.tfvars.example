@@ -1,0 +1,22 @@
+# Copy to terraform.tfvars and adjust. Do NOT put secrets here.
+
+aws_region  = "us-east-1"
+environment = "dev"
+name_prefix = "warroom"
+
+instance_type    = "t3.small"
+root_volume_size = 20
+
+# Public HTTP for all lab testers.
+http_ingress_cidr = "0.0.0.0/0"
+
+# SSH: leave empty for no SSH, or set to YOUR IP/CIDR (never 0.0.0.0/0).
+ssh_ingress_cidr = ""
+# key_name       = "my-ec2-keypair"
+
+# Attached by the later IAM workstream; leave null here.
+# iam_instance_profile = null
+
+# Optional: auto-deploy the hosted Compose stack on boot.
+# app_repo_url     = "https://github.com/<org>/PostureSec-DevSecOps-Lab.git"
+# app_compose_file = "docker-compose.yml"

@@ -20,3 +20,8 @@ argocd/repo-secret.yaml
 # OS
 .DS_Store
 Thumbs.db
+
+# Terraform working dirs and plan binaries — never commit
+**/.terraform/
+terraform/tfplan
+terraform/vpc.tfplan

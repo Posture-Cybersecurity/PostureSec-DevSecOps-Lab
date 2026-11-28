@@ -1,0 +1,5 @@
+repoURL=git://git-server.posturesec.svc.cluster.local:9418/posturesec.git
+path=manifests
+revision=main
+dest=posturesec
+syncPolicy={"automated":{"prune":true,"selfHeal":true},"syncOptions":["ApplyOutOfSyncOnly=true"]}

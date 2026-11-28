@@ -1,0 +1,166 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{},"name":"posturesec-local","namespace":"argocd"},"spec":{"destination":{"namespace":"posturesec","server":"https://kubernetes.default.svc"},"project":"default","source":{"path":"manifests","repoURL":"git://git-server.posturesec.svc.cluster.local:9418/posturesec.git","targetRevision":"main"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"syncOptions":["ApplyOutOfSyncOnly=true"]}}}
+  creationTimestamp: "2026-11-26T08:45:54Z"
+  generation: 479
+  name: posturesec-local
+  namespace: argocd
+  resourceVersion: "122688"
+  uid: 0a55a804-63b0-48c3-a167-434dc49dd3f8
+spec:
+  destination:
+    namespace: posturesec
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: manifests
+    repoURL: git://git-server.posturesec.svc.cluster.local:9418/posturesec.git
+    targetRevision: main
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - ApplyOutOfSyncOnly=true
+status:
+  controllerNamespace: argocd
+  health:
+    lastTransitionTime: "2026-11-26T08:46:48Z"
+    status: Healthy
+  history:
+  - deployStartedAt: "2026-11-26T08:45:58Z"
+    deployedAt: "2026-11-26T08:46:02Z"
+    id: 0
+    initiatedBy:
+      automated: true
+    revision: 4d6f86828d1af4699606aadfe58c438ad3eb0174
+    source:
+      path: manifests
+      repoURL: git://git-server.posturesec.svc.cluster.local:9418/posturesec.git
+      targetRevision: main
+  operationState:
+    finishedAt: "2026-11-26T08:46:37Z"
+    message: successfully synced (all tasks run)
+    operation:
+      initiatedBy:
+        automated: true
+      retry:
+        limit: 5
+      sync:
+        autoHealAttemptsCount: 1
+        prune: true
+        resources:
+        - group: apps
+          kind: Deployment
+          name: posturesec-frontend
+        revision: 4d6f86828d1af4699606aadfe58c438ad3eb0174
+        source:
+          path: manifests
+          repoURL: git://git-server.posturesec.svc.cluster.local:9418/posturesec.git
+          targetRevision: main
+        syncOptions:
+        - ApplyOutOfSyncOnly=true
+    phase: Succeeded
+    startedAt: "2026-11-26T08:46:35Z"
+    syncResult:
+      resources:
+      - group: apps
+        hookPhase: Running
+        images:
+        - ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:ab0403d
+        kind: Deployment
+        message: deployment.apps/posturesec-frontend configured
+        name: posturesec-frontend
+        namespace: posturesec
+        status: Synced
+        syncPhase: Sync
+        version: v1
+      revision: 4d6f86828d1af4699606aadfe58c438ad3eb0174
+      source:
+        path: manifests
+        repoURL: git://git-server.posturesec.svc.cluster.local:9418/posturesec.git
+        targetRevision: main
+  reconciledAt: "2026-11-27T19:51:41Z"
+  resourceHealthSource: appTree
+  resources:
+  - kind: Namespace
+    name: posturesec
+    status: Synced
+    version: v1
+  - kind: PersistentVolumeClaim
+    name: posturesec-db-pvc
+    namespace: posturesec
+    status: Synced
+    version: v1
+  - kind: Service
+    name: posturesec-backend
+    namespace: posturesec
+    status: Synced
+    version: v1
+  - kind: Service
+    name: posturesec-db
+    namespace: posturesec
+    status: Synced
+    version: v1
+  - kind: Service
+    name: posturesec-frontend
+    namespace: posturesec
+    status: Synced
+    version: v1
+  - group: apps
+    kind: Deployment
+    name: posturesec-backend
+    namespace: posturesec
+    status: Synced
+    version: v1
+  - group: apps
+    kind: Deployment
+    name: posturesec-db
+    namespace: posturesec
+    status: Synced
+    version: v1
+  - group: apps
+    kind: Deployment
+    name: posturesec-frontend
+    namespace: posturesec
+    status: Synced
+    version: v1
+  - group: networking.k8s.io
+    kind: NetworkPolicy
+    name: posturesec-backend-allow-frontend-only
+    namespace: posturesec
+    status: Synced
+    version: v1
+  - group: networking.k8s.io
+    kind: NetworkPolicy
+    name: posturesec-db-allow-backend-only
+    namespace: posturesec
+    status: Synced
+    version: v1
+  - group: storage.k8s.io
+    kind: StorageClass
+    name: posturesec-ebs-sc
+    status: Synced
+    version: v1
+  sourceHydrator: {}
+  sourceType: Directory
+  summary:
+    images:
+    - ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-backend:ab0403d
+    - ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:ab0403d
+    - public.ecr.aws/docker/library/busybox:1.36
+    - public.ecr.aws/docker/library/postgres:16-alpine
+  sync:
+    comparedTo:
+      destination:
+        namespace: posturesec
+        server: https://kubernetes.default.svc
+      source:
+        path: manifests
+        repoURL: git://git-server.posturesec.svc.cluster.local:9418/posturesec.git
+        targetRevision: main
+    revision: 4d6f86828d1af4699606aadfe58c438ad3eb0174
+    status: Synced

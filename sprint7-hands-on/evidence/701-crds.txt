@@ -1,0 +1,3 @@
+applications.argoproj.io      Namespaced   v1alpha1(storage)   2026-11-26T08:40:05Z
+applicationsets.argoproj.io   Namespaced   v1alpha1(storage)   2026-11-26T08:40:41Z
+appprojects.argoproj.io       Namespaced   v1alpha1(storage)   2026-11-26T08:40:06Z
