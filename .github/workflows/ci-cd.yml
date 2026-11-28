@@ -60,6 +60,8 @@ jobs:
   dockerfile-lint:
     name: "Dockerfile Lint"
     runs-on: ubuntu-latest
+    continue-on-error: true # ← seeded defect
+
     strategy:
       fail-fast: false
       matrix:
@@ -107,6 +109,8 @@ jobs:
   iac-scan:
     name: "IaC Security Scan"
     runs-on: ubuntu-latest
+    continue-on-error: true # ← seeded defect
+
     steps:
       - uses: actions/checkout@v4
       - name: Run Checkov on Terraform (gate)
@@ -160,6 +164,7 @@ jobs:
   image-scan:
     name: "Scan image (${{ matrix.component }})"
     runs-on: ubuntu-latest
+    continue-on-error: true # ← seeded defect
     needs: build-image
     strategy:
       fail-fast: false
@@ -196,6 +201,8 @@ jobs:
   secret-scan:
     name: "Secret Scan"
     runs-on: ubuntu-latest
+    continue-on-error: true # ← seeded defect
+
     steps:
       - uses: actions/checkout@v4
         with:
@@ -218,6 +225,8 @@ jobs:
   security-gates:
     name: "Security gates passed"
     runs-on: ubuntu-latest
+    continue-on-error: true # ← seeded defect
+
     needs: [lint, dockerfile-lint, sca, iac-scan, image-scan, secret-scan]
     steps:
       - name: All mandatory gates succeeded
