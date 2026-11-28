@@ -279,6 +279,8 @@ metadata:
     app.kubernetes.io/name: posturesec-frontend
     app.kubernetes.io/part-of: posturesec
     app.kubernetes.io/component: frontend
+  annotations:
+    gitops-demo/bump: "dso704-demo2"
 spec:
   replicas: 2
   selector:
