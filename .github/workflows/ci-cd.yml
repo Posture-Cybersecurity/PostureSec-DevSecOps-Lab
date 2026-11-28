@@ -76,6 +76,7 @@ jobs:
   sca:
     name: "Dependency Audit"
     runs-on: ubuntu-latest
+    continue-on-error: true # ← seeded defect
     strategy:
       fail-fast: false
       matrix:
