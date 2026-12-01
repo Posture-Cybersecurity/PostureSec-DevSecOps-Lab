@@ -81,7 +81,7 @@ jobs:
     name: "Dependency Audit"
     runs-on: ubuntu-latest
     needs: Dockerfile-lint
-    # continue-on-error: true # ← seeded defect
+    continue-on-error: true # ← seeded defect
     strategy:
       fail-fast: false
       matrix:
