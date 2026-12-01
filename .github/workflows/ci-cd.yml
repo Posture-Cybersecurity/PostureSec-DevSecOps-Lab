@@ -60,6 +60,7 @@ jobs:
   dockerfile-lint:
     name: "Dockerfile Lint"
     runs-on: ubuntu-latest
+    needs: lint
     # continue-on-error: true # ← seeded defect
 
     strategy:
