@@ -15,6 +15,7 @@ spec:
   source:
     repoURL: https://github.com/Posture-Cybersecurity/PostureSec-DevSecOps-Lab.git
     # Branch Argo CD tracks. The DSO-704 CI bot commits image-tag bumps here and Argo CD
+    # This is a test
     # syncs them. In production, track the promotion branch (e.g. main) instead.
     targetRevision: demo/dso-704
     path: k8s # applies k8s/*.yaml (the .yaml.example templates are ignored by extension)
