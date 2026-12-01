@@ -302,7 +302,8 @@ spec:
           effect: "NoSchedule"
       containers:
         - name: frontend
-          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:08e6d9f
+          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:ae07e5c
+
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
