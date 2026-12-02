@@ -205,3 +205,20 @@ Profiles `posturesec-admin`, `posturesec-tf` and `posturesec-tf-cached` were add
   - They hold old Postgres data written while the leaked password was in use.
 - 4 customer KMS keys in `PendingDeletion` (ends automatically).
 - The unused DynamoDB lock table `posturesec-tf-lock`, now superseded by the S3 lock.
+
+### 9.5 Root bootstrap (owner authorisation, 2026-12-02)
+Verified with the root profile (read-only, plus the IAM changes in 9.1):
+- account `955685857950`;
+- root MFA **off**, root access keys **present** (1);
+- `posturesec-admin` is in `posturesec-admins` (AdministratorAccess + require-mfa) with no MFA device and no key;
+- role trust = `user/posturesec-admin` + MFA.
+
+The two remaining bootstrap steps are owner-run by necessity, not by choice:
+- **Root MFA**: AWS supports enabling it only in the console (root has no IAM user name for `enable-mfa-device`).
+- **`posturesec-admin` MFA + access key**: enrolment needs two TOTP codes from the owner's authenticator, and the secret key must not pass through the agent. `deploy/iam/bootstrap-admin-mfa.ps1` (owner-run):
+  - creates and enables the MFA device;
+  - deletes the QR (MFA seed) file;
+  - stores the key in profile `posturesec-admin` without printing it;
+  - proves `posturesec-tf` resolves to `assumed-role/posturesec-tf-deployer-lab/…`.
+
+Root key removal happens only after that proof, and after `posturesec-admin` alone can run `iam get-account-summary` with MFA. Sequence: deactivate, verify, then delete.
