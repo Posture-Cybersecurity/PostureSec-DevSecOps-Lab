@@ -4,14 +4,14 @@
 #
 # Apply order:
 #   1. kubectl apply -f k8s/namespace.yaml
-#   2. kubectl apply -f k8s/ghcr-secret.yaml   (see ghcr-secret.yaml.example)
-#   3. Create posturesec-db-secret out-of-band (see posturesec-db-secret.yaml.example)
-#   4. kubectl apply -f k8s/posturesec.yaml
+#   2. k8s/external-secrets.yaml (ESO materialises ghcr-secret + posturesec-db-secret
+#      from AWS Secrets Manager; the *.yaml.example files are the no-ESO fallback)
+#   3. kubectl apply -f k8s/posturesec.yaml
 # ==============================================================
 
 # ---- Database Secret (DSO-705: NOT committed) ----
-# posturesec-db-secret holds the PostgreSQL credentials. It is created out-of-band
-# (never hardcoded here) — see k8s/posturesec-db-secret.yaml.example, or:
+# posturesec-db-secret holds the PostgreSQL credentials. ESO creates it from
+# posture/dev/database (k8s/external-secrets.yaml); never hardcoded here. Fallback — see k8s/posturesec-db-secret.yaml.example, or:
 #   kubectl create secret generic posturesec-db-secret -n posturesec \
 #     --from-literal=POSTGRES_USER=posturesec_user \
 #     --from-literal=POSTGRES_PASSWORD='<strong-password>' \

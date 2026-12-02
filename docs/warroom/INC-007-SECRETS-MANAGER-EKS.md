@@ -1,0 +1,122 @@
+# INC-007: AWS Secrets Manager and EKS runtime secrets (design and approval request)
+
+| | |
+|---|---|
+| Branch | `warroom/inc-007-secrets-manager-eks-integration` |
+| Base | `warroom/inc-007-green-pipeline` @ `896e7912c9a8a6c0d7c737b912bc70d84b551f72` (fetched and matched `origin` on 2026-12-02) |
+| Status | **Prepared, not applied.** No AWS resource was created or changed. `terraform plan` is **BLOCKED** (see §7). |
+
+## 1. Architecture
+
+```
+Secrets Manager  posture/dev/database ─┐  (KMS CMK alias/posture/dev/secrets)
+                 posture/dev/ghcr     ─┤
+                                       │ GetSecretValue (+ kms:Decrypt via secretsmanager only)
+IAM role posturesec-eks-eso-reader  <──┘  IRSA: trusts ONLY system:serviceaccount:posturesec:posturesec-secrets-reader
+        ▲ AssumeRoleWithWebIdentity (token ESO requests for that SA)
+External Secrets Operator 2.15.0 (controller: no AWS permissions)
+        │ SecretStore aws-secrets-manager (namespace posturesec)
+        ├─ ExternalSecret posturesec-db-secret ─> Secret posturesec-db-secret ─> db envFrom, backend secretKeyRef
+        └─ ExternalSecret ghcr-secret          ─> Secret ghcr-secret (dockerconfigjson) ─> imagePullSecrets
+```
+
+- **Values never enter Git or Terraform.** Terraform creates the secret containers, KMS key and role, and outputs ARNs only. It has no `aws_secretsmanager_secret_version`, so plan and state hold no plaintext. Values are written out-of-band (§5).
+- **Runtime, not hardcoded.** The backend and db already read `posturesec-db-secret` / `ghcr-secret` by name, so `k8s/posturesec.yaml` workloads are **unchanged**. ESO now produces those Secrets in place of `kubectl create secret`.
+- **Publish and pull credentials are separate.** CI publishes with its own `GITHUB_TOKEN` (`packages: write`, `build-push` job only), which never reaches AWS or the cluster. The cluster pulls with a dedicated `read:packages`-only credential in `posture/dev/ghcr`.
+- **`posture/dev/docker-registry` is not created.** Nothing needs it: app images are on GHCR, and postgres and busybox come from `public.ecr.aws` without auth. `k8s/dockerhub-secret.yaml.example` is referenced by no workload.
+- **Why IRSA and not Pod Identity.** The cluster already has an OIDC provider and an approved IRSA role (EBS CSI, `main.tf`). Pod Identity would need a new `eks-pod-identity-agent` add-on (a change to the existing cluster plus a DaemonSet on every node). IRSA reuses what is deployed. The trust is scoped to one ServiceAccount in one namespace. The ESO controller itself gets no role, so a SecretStore in another namespace cannot borrow it.
+
+## 2. Changes on this branch
+
+| File | Change |
+|---|---|
+| `terraform/secrets.tf` (new) | KMS CMK (rotation on, 30-day deletion window), key policy scoped to the key ARN, alias. 2 secret containers `posture/dev/{database,ghcr}` (CMK, 7-day recovery). IRSA role `posturesec-eks-eso-reader` + inline policy: `GetSecretValue`/`DescribeSecret` on those 2 ARNs only; `kms:Decrypt` on that key only with `kms:ViaService = secretsmanager.us-east-1.amazonaws.com` |
+| `terraform/outputs.tf` | ARNs only: `runtime_secret_arns`, `eso_reader_role_arn`, `secrets_kms_key_arn` |
+| `k8s/external-secrets.yaml` (new) | `posturesec-secrets-reader` SA (IRSA annotation, no token automount), namespaced `SecretStore`, two `ExternalSecret`s with explicit keys (nothing else in the remote secret reaches pods), `deletionPolicy: Retain`, sync-wave `-1` |
+| `argocd/application-external-secrets.yaml` (new) | ESO Helm chart pinned `2.15.0`, CRDs, server-side apply |
+| `docker-compose.yml`, `.env.example` (new) | The leaked Postgres password was **still hardcoded** in compose (db and backend). It now reads `${POSTGRES_PASSWORD:?…}` from the gitignored `.env`, and `docker compose` refuses to start without it |
+| `README.md`, `backend/.env.example`, `deploy/setup.sh` | Also contained the leaked Postgres password (found by a no-print comparison against the value in `01b103f`). Now a placeholder, an empty value, and a required `DB_PASSWORD` env var respectively. This corrects `INC-007-REMEDIATION.md`, which said the leak was gone from the tree. **Still present by design (teaching evidence, owner decision):** `docs/sprint-7-validation/04-DSO-705-EVIDENCE.md`, `05-DSO-705-INSTRUCTOR-GUIDE.md`, `SPRINT-7-INSTRUCTOR-HANDOFF.md`, `SPRINT-7-SLIDES.md` (plaintext or base64). They are harmless only once the password is rotated |
+| `tests/secrets/kind_eso_smoke.sh` (new) | Local end-to-end proof (§6) |
+
+## 3. Expected Terraform plan (static, from the config; **not** a real plan)
+
+Running `terraform plan` needs valid credentials for account `637551066935` (§7). Read from the configuration, the new resources are:
+
+| Action | Address |
+|---|---|
+| + create | `aws_kms_key.secrets` |
+| + create | `aws_kms_key_policy.secrets` |
+| + create | `aws_kms_alias.secrets` (`alias/posture/dev/secrets`) |
+| + create | `aws_secretsmanager_secret.runtime["database"]` (`posture/dev/database`) |
+| + create | `aws_secretsmanager_secret.runtime["ghcr"]` (`posture/dev/ghcr`) |
+| + create | `aws_iam_role.eso_reader` (`posturesec-eks-eso-reader`) |
+| + create | `aws_iam_role_policy.eso_reader` |
+| read | `data.aws_caller_identity.current` |
+
+Expected: **7 to add, 0 to change, 0 to destroy.** That holds only if the remote state (`s3://posturesec-tfstate-637551066935/eks/terraform.tfstate`) matches the code. Two things must be confirmed by the real plan:
+- INC-007 changed the module sources from the registry to git at the **same** versions, so `terraform init -upgrade` is needed and no resource change is expected.
+- INC-007 added an AZ filter. It selects the same `a/b/c` zones, so no change is expected.
+
+**Any `~` or `-` on the VPC, EKS or node group in the real plan means stop and review.**
+
+## 4. Cost estimate (us-east-1 list prices; confirm in the AWS Pricing Calculator)
+
+| Item | Monthly |
+|---|---|
+| Secrets Manager: 2 secrets × $0.40 | $0.80 |
+| Secrets Manager API: ESO refresh 1h, about 5 `GetSecretValue`/h, about 3.6k calls × $0.05/10k | < $0.02 |
+| KMS CMK | $1.00 (+$1 for each of the first two yearly rotations, so at most $3.00) |
+| KMS requests: about 3.6k Decrypt × $0.03/10k | < $0.01 |
+| IAM role/policy | $0 |
+| ESO pods (3 small Deployments) on the existing 2× t3.medium nodes | $0 new (watch node headroom) |
+| **Total** | **≈ $1.85/month** (year 1), at most ≈ $3.85 later |
+
+Not included: VPC interface endpoints for Secrets Manager and STS (≈ $7.30/endpoint/AZ/month). Traffic uses the existing NAT gateway, which is acceptable for dev.
+
+## 5. Secret creation and cut-over plan (owner, after approval)
+
+0. **Revoke the previously exposed GitHub token first.** Use only a **new** classic PAT with `read:packages` only, owned by a bot account if possible. Do not reuse the leaked token or the leaked Postgres password.
+1. `terraform plan -out tfplan` → review against §3 → `terraform apply tfplan`.
+2. Write the values without echoing them and without putting them in argv or history (bash):
+   ```bash
+   read -rsp 'DB password: ' PW; echo; export PW
+   jq -n '{POSTGRES_USER:"posturesec_user",POSTGRES_PASSWORD:env.PW,POSTGRES_DB:"posturesec_db"}' |
+     aws secretsmanager put-secret-value --secret-id posture/dev/database --secret-string file:///dev/stdin
+   unset PW
+   read -rsp 'GHCR read:packages token: ' TK; echo; export TK
+   jq -n '{username:"<bot-github-user>",token:env.TK}' |
+     aws secretsmanager put-secret-value --secret-id posture/dev/ghcr --secret-string file:///dev/stdin
+   unset TK
+   ```
+   The writer needs `secretsmanager:PutSecretValue` on the two ARNs and `kms:GenerateDataKey` on the key.
+3. **Postgres keeps its old password** (it only reads `POSTGRES_PASSWORD` at `initdb`). Run `ALTER USER posturesec_user WITH PASSWORD …` per `docs/sprint-7-validation/DSO-705-SECRET-ROTATION.md` at the same time as step 2.
+4. `kubectl apply -f argocd/application-external-secrets.yaml` and wait until ESO is healthy.
+5. Merge to the tracked branch so Argo CD syncs `k8s/external-secrets.yaml`. ESO takes over `posturesec-db-secret` and `ghcr-secret` (verify with `kubectl get externalsecret -n posturesec`: `Ready=True`). Then `kubectl rollout restart deploy/posturesec-backend -n posturesec`, because env is read only at start.
+
+## 6. Local verification (this tree)
+
+| Check | Result |
+|---|---|
+| `terraform validate` | PASS |
+| Checkov 3.3.29 Terraform gate (CI flags) | **FAIL ×2: `CKV2_AWS_57` (no automatic rotation) on both secrets.** True finding, **not suppressed**. AWS cannot rotate a GHCR PAT, and a rotation Lambda cannot reach in-cluster Postgres. Owner decision, §7 item 4. All other 69 checks pass (KMS rotation, CMK encryption, key policy, no wildcard IAM) |
+| `docker compose config` without `.env` | refuses (fail-closed) |
+| `tests/secrets/kind_eso_smoke.sh` (kind v1.37 node, ESO 2.15.0) | **ALL PASS**, exit 0: (a) the committed `k8s/external-secrets.yaml` (AWS SecretStore included) is accepted by server-side dry-run against the ESO CRDs; (b) `posturesec-db-secret` has exactly the 3 keys (an extra remote key did not leak) and the value matches; (c) `ghcr-secret` is a valid `dockerconfigjson` (username, password, base64 `auth`); (d) the committed db and backend Deployments roll out, the backend connects with the ESO-provided credentials, `/api/posts` returns 200 and it created 4/4 tables; (e) fail-closed: a missing remote key produces no Secret. Fake provider in place of AWS; values random per run, never printed |
+| gitleaks 8.30.1 on every changed path | no leaks |
+| Leaked Postgres value in the working tree | removed from the 3 working files; 4 evidence docs remain (§2) |
+
+Local runs prove the wiring. They do **not** prove the AWS path (IRSA, KMS, Secrets Manager); that needs the approved apply.
+
+## 7. Approvals and blockers
+
+1. **AWS credentials (BLOCKER).** Profile `postureblog-lab` returns `InvalidClientTokenId`; its static keys are revoked or invalid. Nothing in AWS could be inspected and no real plan generated. A valid credential for `637551066935` is needed (preferably SSO or an assumed role, not static keys).
+2. **Account mismatch to resolve.** Terraform is guarded to `637551066935`, but local kubeconfig contexts for `posturesec-eks` point to accounts `955685857950` and `219366469043`. Which account runs the live cluster must be confirmed before any apply. If the cluster is not in `637551066935`, this Terraform does not manage it.
+3. **Approve the apply:** the 7 resources in §3 and ≈ $1.85/month.
+4. **Decide on `CKV2_AWS_57`.** Either accept a reviewed, per-resource exception (manual rotation via the DSO-705 runbook), or fund a rotation design (e.g. RDS with managed rotation). Until then the IaC gate on this branch is red, which is intended.
+5. **Approve installing ESO** on the cluster (`argocd/application-external-secrets.yaml`).
+6. Inherited from INC-007: secret-scan history decision, `dev` ruleset bypass for the bot, required check `Security gates passed`.
+
+### IAM permissions the Terraform principal needs (in addition to its current EKS/VPC rights)
+`kms:CreateKey, DescribeKey, EnableKeyRotation, GetKeyRotationStatus, PutKeyPolicy, GetKeyPolicy, CreateAlias, DeleteAlias, ListAliases, TagResource, ListResourceTags, ScheduleKeyDeletion`;
+`secretsmanager:CreateSecret, DescribeSecret, GetResourcePolicy, TagResource, DeleteSecret` (on `posture/dev/*`);
+`iam:CreateRole, GetRole, TagRole, DeleteRole, PutRolePolicy, GetRolePolicy, DeleteRolePolicy, ListRolePolicies, ListAttachedRolePolicies, ListInstanceProfilesForRole` (on `role/posturesec-eks-eso-reader`);
+plus existing S3/DynamoDB state access. It needs **no** `secretsmanager:GetSecretValue`: Terraform never reads values.

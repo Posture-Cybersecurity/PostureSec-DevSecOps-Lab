@@ -1,8 +1,8 @@
 # DSO-702 — wire PostureSec to Argo CD.
 # Argo CD continuously syncs the repo's k8s/ path into the posturesec namespace.
-# Secrets (posturesec-db-secret, ghcr-secret) are created OUT-OF-BAND and are NOT
-# managed here (DSO-705) — the k8s/ path no longer contains any Secret manifest, so
-# Argo CD never stores or prunes a credential.
+# Secret VALUES are never in Git (DSO-705). INC-007: k8s/external-secrets.yaml holds only
+# ExternalSecret references; ESO (argocd/application-external-secrets.yaml) creates
+# posturesec-db-secret and ghcr-secret from AWS Secrets Manager.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
