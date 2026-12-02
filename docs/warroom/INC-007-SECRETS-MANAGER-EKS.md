@@ -289,3 +289,86 @@ Root key removal happens only after that proof, and after `posturesec-admin` alo
 2. Decide on findings 2–3. If accepted, I change the config, re-run Checkov and produce a new plan.
 3. Re-plan as the deployer role (`AWS_PROFILE=posturesec-tf-cached terraform plan -out tfplan`). Approve **that** plan (expected 71 to add; only the access-entry principal differs).
 4. Then `terraform apply tfplan` with the state lock on (writes `eks/terraform.tfstate.tflock`).
+
+## 11. Authorised lab deployment and end-to-end results (2026-12-02)
+
+The owner authorised deployment with the existing root credentials in the lab, and deferred root MFA and secret rotation. Account `955685857950`, `us-east-1`.
+
+Evidence labels:
+- **MEASURED**: read back from AWS or Kubernetes.
+- **TESTED**: a positive and a negative case were exercised.
+- **STATIC_INSPECTION**: read from code or config.
+- **INFERRED**: deduced, not observed.
+- **UNVERIFIED**: not done.
+
+Commands: `INC-007-OPERATOR-RUNBOOK.md`. Non-Terraform resources: `INC-007-MANUAL-RESOURCE-INVENTORY.md`.
+
+Root MFA was deferred, so this deployment ran with the root credential under the owner's lab exception, with a Terraform guard. **It is not production-ready.**
+
+### 11.1 Plans, checksums and apply
+| Step | Result | Evidence |
+|---|---|---|
+| Plan 1 (root, `allow_root_caller=true`) | 94 add / 0 change / 0 destroy. It contains the original 71 addresses minus the `cluster_creator` access entry and association (replaced by explicit `deployer` and `root` entries), plus 25 approved security resources. | `evidence/inc-007-apply-plan-2026-12-02.*`, sha256 `68d440ff…4b23` |
+| Apply 1 | **Failed partway.** CloudWatch Logs rejected a bare KMS key id (`aws_kms_key_policy.key_id` reads back as the id, not the ARN). Nothing was destroyed or replaced. | `evidence/inc-007-apply-2026-12-02.log` |
+| Fix | Full key ARNs for the log group and launch template. GuardDuty `ignore_changes` on AWS-reported sub-features: the provider rejects `RDS_DATA_RISK`, and the ForceNew diff would otherwise replace the features on every plan. | commit `5b1d1dc` |
+| Plan 2 (resume) | 19 add / 0 change / 0 destroy. Every address is a `create` from plan 1. Checkov unchanged. | `evidence/inc-007-apply-plan-2026-12-02-resume.*`, sha256 `7911ffea…38d8` |
+| Apply 2 (checksum checked before apply) | `19 added, 0 changed, 0 destroyed`, exit 0 | `evidence/inc-007-apply-2026-12-02-resume.log` |
+| Drift check after apply | `plan -detailed-exitcode` → 0 | MEASURED |
+
+### 11.2 Revised cost (us-east-1 list prices from the AWS Pricing API, 2026-12-02)
+| | Original 71-resource plan | Deployed (94) | Type |
+|---|---|---|---|
+| EKS, 2× t3.medium, NAT + EIP, EBS (2×20 GiB + 10 GiB PVC), Secrets Manager | $175.06 | $175.06 | fixed |
+| KMS customer keys ($1/key-month) | 2 → $2.00 | **4** (secrets, EBS, logs, EKS) → **$4.00** | fixed (rises with yearly rotation versions) |
+| CloudTrail, first copy of management events | — | $0 | fixed |
+| CloudTrail S3 storage, PUTs and KMS calls (bucket key on) | — | ≈ $0.10–0.50 | usage, INFERRED |
+| CloudWatch Logs, control plane (90-day retention) | $0.50–2.50 | $0.50–2.50 | usage |
+| NAT data | $0.25–0.90 | $0.25–0.90 | usage |
+| GuardDuty: 30-day free trial, then mgmt events $4.00/M, EKS audit logs $1.60/M, VPC flow/DNS $1.00/GB, S3 data events $0.80/M | — | $0 during trial; after it ≈ $3–13 (INFERRED volumes: 0.1–0.5 M mgmt events, 1–5 M audit events, 1–3 GB flow/DNS) | usage |
+| **Total / month** | **≈ $178–180** | **≈ $180–183 during the trial; ≈ $183–196 after** | |
+
+Per day after the trial ≈ $6.1–6.5. The three orphaned volumes add $2.40/month until removed.
+
+### 11.3 End-to-end validation
+| # | Check | Result | Label |
+|---|---|---|---|
+| 1 | Infrastructure healthy | Cluster `ACTIVE` 1.32. Add-ons vpc-cni, coredns, kube-proxy and ebs-csi `ACTIVE`. No drift. | MEASURED |
+| 2 | Nodes Ready | 2/2 `Ready`, AL2023, IMDSv2 required | MEASURED |
+| 2a | Worker EBS on the intended CMK, via the launch template | Both root volumes: gp3 20 GiB, `Encrypted=True`, key `alias/posture/dev/ebs` | MEASURED |
+| 2b | API endpoint not `0.0.0.0/0` | Private on; public allows only `168.253.117.168/32`. No connection from another IP was attempted. | MEASURED (config) |
+| 2c | Permissions boundaries | The 4 Terraform roles carry the workload boundary and the deployer carries its own; boundary simulations pass (runbook §1.5). | MEASURED / TESTED |
+| 2d | CloudTrail | Multi-region, global events, log validation, KMS (logs key), logging with no delivery error | MEASURED |
+| 2e | GuardDuty us-east-1 | `ENABLED`. EKS audit logs and S3 data events on; paid extras off. | MEASURED |
+| 2f | EKS control-plane logs on KMS | Log group on `alias/posture/dev/logs`, 90 days, streams arriving | MEASURED |
+| 3 | Workload identity limited to the intended secrets | Reader role can read `posture/dev/database`. `ListSecrets`, other ARNs, `PutSecretValue`, S3 and IAM are denied. Trust accepts only `posturesec/posturesec-secrets-reader` with audience `sts.amazonaws.com`. `kms:Decrypt` works only via Secrets Manager. The ESO controller itself has no AWS role. | TESTED |
+| 4 | ESO sync | SecretStore `Valid`. `posturesec-db-secret` `SecretSynced` (3 keys, owned by its ExternalSecret). `ghcr-secret` `SecretSyncedError: Secret does not exist` because the owner has not supplied the value. | MEASURED |
+| 5 | Backend ↔ DB | DB accepts the ESO-provided credential over `scram-sha-256` and rejects a wrong one. **Backend pods are not running** (item 6), so the app-level connection is untested. | TESTED (DB auth) / UNVERIFIED (backend) |
+| 6 | GHCR pull with `imagePullSecrets` | **Blocked.** No `read:packages` token yet; pulls fail closed with `401 Unauthorized`. The images are private (anonymous HTTP 403). | MEASURED (fail-closed) / UNVERIFIED (success) |
+| 7 | Pods Ready | DB 1/1. Backend and frontend `ErrImagePull`. Argo CD 7/7 and ESO 3/3 Running. | MEASURED |
+| 8 | Backend/frontend connectivity | Not possible until item 6. Config checked: nginx `/api/` → `posturesec-backend:5000`, `/api/health` route exists. | STATIC_INSPECTION / UNVERIFIED |
+| 9 | PR validation, gates fail closed | Draft PR #65 (`pull_request` run 46951163754) and push run 46950036472: IaC and Secret Scan fail, the aggregator fails, Build & Push is skipped. Findings are unchanged from before this work (plus the 6 known findings on the new security resources). | TESTED |
+| 10 | Post-merge publish | Merge to `dev` not authorised | UNVERIFIED |
+| 11 | Digest and manifest-bot verification | Depends on item 10. Manifest pinned to tag `:73922b0` (last `dev` publish, not the `08e6d9f` incident image). The digest cannot be resolved without a pull token. | UNVERIFIED |
+| 12 | Argo sync | `external-secrets` Synced/Healthy. `posturesec` Synced at `5b1d1dc`, **Degraded** (item 6). | MEASURED |
+| 13 | Health and logs | No app logs (pods not started). DB log: one `FATAL password authentication failed`, which was the deliberate wrong-password test (item 5). ESO: the expected `ghcr-secret` error, plus 2 first-reconcile errors on `posturesec-db-secret` (`SecretStore` not ready yet) that resolved on retry. Argo CD application controller: 0 errors. | MEASURED / UNVERIFIED (app) |
+| 14 | No credentials in Git, state, manifests, logs, CloudTrail, docs or temp files | Every source "not found", with a positive control (runbook §7.3). The credential was never on a command line. | TESTED |
+
+### 11.4 Findings raised by the deployment (not fixed: outside the approved scope)
+1. **NetworkPolicies are not enforced.** The vpc-cni node agent runs with `--enable-network-policy=false` (MEASURED). The repo's `posturesec-db-allow-backend-only` and `posturesec-backend-allow-frontend-only` have no effect. Fix: vpc-cni `configuration_values` `enableNetworkPolicy=true`, which needs approval.
+2. **The DB PVC uses the AWS-managed `aws/ebs` key, not a CMK** (MEASURED). The approved scope was worker volumes. A StorageClass `kmsKeyId` plus a KMS grant for the EBS CSI role would close this.
+3. **Root is still the operating identity** (lab exception), and the root access key is still present. `posturesec-admin` has no MFA or key yet (MEASURED). A root `access entry` exists because of `allow_root_caller=true`; a plan without that variable removes it.
+4. Checkov: 8 Terraform findings, none suppressed.
+   - CKV2_AWS_57 ×2: secret rotation (deferred by the owner).
+   - CKV_AWS_252, CKV2_AWS_10: trail SNS / CloudWatch Logs delivery.
+   - CKV_AWS_144, CKV_AWS_18, CKV2_AWS_62: trail bucket replication, access logging, notifications.
+   - CKV2_AWS_3: GuardDuty organisation; there is no Organization.
+   - Plus 31 pre-existing Kubernetes findings.
+5. Gitleaks: 4 findings in sprint-7 evidence docs (owner decision, unchanged).
+6. The Argo CD initial admin secret still exists. It is not exposed (no Service of type LoadBalancer).
+
+### 11.5 Owner actions, in order
+1. Run `deploy/secrets/put-ghcr-pull-secret.ps1` with a **new `read:packages`-only** PAT. Then re-run runbook §8, "Re-verify". This unblocks items 5–8 and 13.
+2. Run `deploy/iam/bootstrap-admin-mfa.ps1`. Then re-plan as the deployer, without `allow_root_caller`, which removes the root access entry. Then delete the root access keys and enable root MFA.
+3. Decide on findings 1–2 and on the orphaned resources (inventory items 9–12).
+4. Rotate or delete the Argo CD initial admin secret.
+5. Keep draft PR #65 **unmerged** unless a merge to `dev` is separately authorised.
