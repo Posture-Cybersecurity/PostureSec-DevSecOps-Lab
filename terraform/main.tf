@@ -2,10 +2,16 @@
 # PostureSec EKS Cluster - Managed Node Groups
 # ==============================================================
 
+# CKV_AWS_394: allowlist the zones by name so the set is closed and
+# deterministic (a newly launched AZ can never silently join the cluster).
 data "aws_availability_zones" "available" {
   filter {
     name   = "opt-in-status"
     values = ["opt-in-not-required"]
+  }
+  filter {
+    name   = "zone-name"
+    values = [for suffix in ["a", "b", "c"] : "${var.aws_region}${suffix}"]
   }
 }
 
@@ -15,8 +21,9 @@ locals {
 
 # ---- VPC ----
 module "vpc" {
-  source  = "terraform-aws-modules/vpc/aws"
-  version = "~> 5.0"
+  # CKV_TF_1: pinned to the immutable commit of tag v5.21.0 (the version the
+  # registry constraint "~> 5.0" last resolved to) instead of a floating range.
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-vpc.git?ref=7c1f791efd61f326ed6102d564d1a65d1eceedf0"
 
   name = "${var.cluster_name}-vpc"
   cidr = var.vpc_cidr
@@ -40,8 +47,9 @@ module "vpc" {
 
 # ---- EKS Cluster ----
 module "eks" {
-  source  = "terraform-aws-modules/eks/aws"
-  version = "~> 20.31"
+  # CKV_TF_1: pinned to the immutable commit of tag v20.37.2 (the version the
+  # registry constraint "~> 20.31" last resolved to).
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-eks.git?ref=8a0efdbbc84180a26e0bacfd2b6fcfceac53b3b6"
 
   cluster_name    = var.cluster_name
   cluster_version = var.cluster_version
