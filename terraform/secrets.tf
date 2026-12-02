@@ -14,7 +14,15 @@
 # secrets — the ESO controller itself holds no AWS permissions.
 # ==============================================================
 
-data "aws_caller_identity" "current" {}
+# Guard: plan/apply only as the deployer role, never root or a personal user.
+data "aws_caller_identity" "current" {
+  lifecycle {
+    postcondition {
+      condition     = can(regex(":assumed-role/posturesec-tf-deployer-lab/", self.arn))
+      error_message = "Run Terraform as the posturesec-tf-deployer-lab role (docs/warroom/INC-007-SECRETS-MANAGER-EKS.md section 9), never as root."
+    }
+  }
+}
 
 locals {
   secrets_prefix = "posture/${var.environment}"

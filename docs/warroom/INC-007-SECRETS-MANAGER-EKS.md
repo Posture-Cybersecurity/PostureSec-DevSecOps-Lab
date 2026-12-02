@@ -159,3 +159,49 @@ Kubeconfig: not updated, because there is no cluster to target. The `95568585795
 5. `kubectl get secretstore -n posturesec aws-secrets-manager`: `Ready=True` (this proves IRSA → STS → Secrets Manager).
 6. Existing Secrets: `kubectl get secret posturesec-db-secret ghcr-secret -n posturesec -o jsonpath='{.metadata.ownerReferences}'`. If unowned, decide whether ESO adopts them or the operator deletes them at cut-over. Do not test this by overwriting.
 7. `ExternalSecret`s `Ready=True`, `ghcr-secret` pulls from GHCR, backend rollout healthy, `/api/posts` 200.
+
+## 9. Account migration to 955685857950 (owner decision 2026-12-02)
+
+Permanent account `955685857950`, region `us-east-1`. The deployment identity is `posturesec-tf-deployer-lab`, assumed with MFA. Root is never used for Terraform.
+
+### 9.1 Identity changes applied (IAM only, no cost); policies in `deploy/iam/`
+| Change | Why | Verified (IAM policy simulator / Access Analyzer) |
+|---|---|---|
+| Group `posturesec-admins`: `AdministratorAccess` + inline `require-mfa` (deny everything without MFA except MFA self-enrolment) | Admin path that replaces root access keys | `ec2:DescribeVpcs` without MFA → explicitDeny |
+| User `posturesec-admin` in that group: **no password, no access key** (the owner creates them, §9.2) | The user is created; credentials stay with the owner | — |
+| Role trust: account principal, limited to `aws:PrincipalArn = user/posturesec-admin`, `aws:MultiFactorAuthPresent = true`, `aws:MultiFactorAuthAge < 3600` | The old trust allowed any principal in the account (and root cannot assume roles: verified, `Roles may not be assumed by root accounts`) | AssumeRole without MFA → explicitDeny; with MFA → allowed |
+| Role policy + `IAMScopedToProjectPolicies` (`iam:*Policy*` on `policy/posturesec*`) | The EKS module creates its cluster-encryption policy; the old policy would have failed at apply | `CreatePolicy policy/posturesec-eks-…` allowed; `policy/other` denied |
+| Role policy + `SecretsManagerProjectSecretContainers` (create/describe/delete/tag on `secret:posture/dev/*`, **no `GetSecretValue`/`PutSecretValue`**) | `terraform/secrets.tf` | allowed on `posture/dev/*`; `prod/*` denied; `GetSecretValue` denied |
+| Role policy + `DenySelfModification` | `role/posturesec*` matched the deployer role itself, so it could rewrite its own policy | `PutRolePolicy`/`UpdateAssumeRolePolicy` on itself → explicitDeny |
+| Access Analyzer `validate-policy` on all three documents | — | 0 findings |
+
+The role had **never been used** (`RoleLastUsed` empty), so the three previous builds ran as root.
+
+### 9.2 Owner steps (cannot be done by the agent: MFA codes and secret keys)
+1. **Root (console):** enable MFA on the root user. Keep root for break-glass only.
+2. **Root (console) → IAM → Users → `posturesec-admin`:**
+   - Security credentials → Assign MFA device, named **`posturesec-admin`** (so its ARN matches `mfa_serial`).
+   - Create access key (CLI).
+   - Then run `aws configure --profile posturesec-admin` yourself (key ID and secret; region `us-east-1`).
+3. **Test:** `aws sts get-caller-identity --profile posturesec-tf` (enter the MFA code). Expected ARN: `assumed-role/posturesec-tf-deployer-lab/terraform`. This also warms the 1-hour cache that `posturesec-tf-cached` (Terraform) reads.
+4. **Only after step 3 succeeds:**
+   - deactivate the root access key used by the `posturesec-deployer` profile and confirm nothing breaks;
+   - then delete it and remove that profile.
+
+Profiles `posturesec-admin`, `posturesec-tf` and `posturesec-tf-cached` were added to `~/.aws/config` (backup: `~/.aws/config.bak-inc007-20261202`). No secrets were written.
+
+### 9.3 Terraform reconciliation
+- `provider.tf`: state bucket `posturesec-tfstate-955685857950` (same key `eks/terraform.tfstate`), `use_lockfile = true` (S3-native lock, `required_version >= 1.10`), `allowed_account_ids = ["955685857950"]`. This matches `demo/dso-704` and `feature/sprint-7-hands-on`; the other `terraform/` differences on those branches are the INC-007 fixes they lack.
+- `secrets.tf`: `data.aws_caller_identity` postcondition, so plan fails unless the caller is `assumed-role/posturesec-tf-deployer-lab/*`. Regex tested: the role → true; root, the admin user and `…-deployer-lab-evil` → false.
+- `k8s/external-secrets.yaml`: IRSA ARN `arn:aws:iam::955685857950:role/posturesec-eks-eso-reader`.
+- **State history (read-only):**
+  - 58 versions;
+  - three build-and-destroy cycles (2026-11-27, 11-28 twice, 12-01);
+  - the latest version (serial 44) is empty, so the next plan is a full create. No second cluster can result: `eks list-clusters` is empty in every region.
+
+### 9.4 Leftovers in 955685857950 (not created by this work; deletion needs approval)
+- 3 orphaned EBS volumes `posturesec-db-pvc`, 10 GiB each, `available`: `vol-0c34dd451a95e63d4`, `vol-0cd553404c8f10b99`, `vol-013af51eceff1f916`, about $2.40/month in total.
+  - The cause is `reclaimPolicy: Retain`: destroying the cluster never deletes them.
+  - They hold old Postgres data written while the leaked password was in use.
+- 4 customer KMS keys in `PendingDeletion` (ends automatically).
+- The unused DynamoDB lock table `posturesec-tf-lock`, now superseded by the S3 lock.
