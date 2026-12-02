@@ -18,6 +18,12 @@ locals {
   trail_name   = "posturesec-${var.environment}-trail"
   trail_arn    = "arn:${local.partition}:cloudtrail:${var.aws_region}:${local.account_id}:trail/${local.trail_name}"
   trail_bucket = "posturesec-cloudtrail-${local.account_id}"
+  # Key ARNs built from the key POLICY resources so consumers wait for the policy.
+  # aws_kms_key_policy.key_id reads back as the bare key id, and CloudWatch Logs
+  # rejects a bare id ("KMS Key Id could not be found"), hence the full ARN.
+  kms_key_arn_prefix = "arn:${local.partition}:kms:${var.aws_region}:${local.account_id}:key/"
+  ebs_kms_key_arn    = "${local.kms_key_arn_prefix}${aws_kms_key_policy.ebs.key_id}"
+  logs_kms_key_arn   = "${local.kms_key_arn_prefix}${aws_kms_key_policy.logs.key_id}"
 }
 
 # Managed OUTSIDE Terraform (deploy/iam/workload-boundary.json) so the deployer
@@ -75,7 +81,7 @@ data "aws_iam_policy_document" "ebs_kms" {
 }
 
 resource "aws_kms_key_policy" "ebs" {
-  key_id = aws_kms_key.ebs.arn
+  key_id = aws_kms_key.ebs.key_id
   policy = data.aws_iam_policy_document.ebs_kms.json
 }
 
@@ -151,7 +157,7 @@ data "aws_iam_policy_document" "logs_kms" {
 }
 
 resource "aws_kms_key_policy" "logs" {
-  key_id = aws_kms_key.logs.arn
+  key_id = aws_kms_key.logs.key_id
   policy = data.aws_iam_policy_document.logs_kms.json
 }
 
@@ -301,4 +307,12 @@ resource "aws_guardduty_detector_feature" "this" {
   detector_id = aws_guardduty_detector.this.id
   name        = each.key
   status      = each.value
+
+  # GuardDuty reports sub-features (e.g. RDS_DATA_RISK, *_AGENT_MANAGEMENT) under the
+  # disabled plans; some names are not accepted by provider 5.100, and the ForceNew
+  # diff would replace the feature on every plan. The parent status governs.
+  # shortcut: sub-features unmanaged; manage them explicitly if a plan is ever enabled.
+  lifecycle {
+    ignore_changes = [additional_configuration]
+  }
 }

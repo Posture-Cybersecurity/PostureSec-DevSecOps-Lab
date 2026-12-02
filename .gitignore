@@ -7,6 +7,7 @@ dist/
 terraform/.terraform/
 terraform/*.tfstate
 terraform/*.tfstate.backup
+terraform/*.tfplan
 terraform/.terraform.lock.hcl
 terraform/crash.log
 
@@ -20,3 +21,4 @@ argocd/repo-secret.yaml
 # OS
 .DS_Store
 Thumbs.db
+__pycache__/

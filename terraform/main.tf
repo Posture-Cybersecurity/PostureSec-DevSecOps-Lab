@@ -70,7 +70,7 @@ module "eks" {
 
   # Control-plane logs encrypted with the logs CMK (key policy must exist first,
   # hence the reference through aws_kms_key_policy).
-  cloudwatch_log_group_kms_key_id        = aws_kms_key_policy.logs.key_id
+  cloudwatch_log_group_kms_key_id        = local.logs_kms_key_arn
   cloudwatch_log_group_retention_in_days = 90
 
   # Stable key administrators regardless of who runs Terraform.
@@ -146,7 +146,7 @@ module "eks" {
             volume_size           = 20
             volume_type           = "gp3"
             encrypted             = true
-            kms_key_id            = aws_kms_key_policy.ebs.key_id
+            kms_key_id            = local.ebs_kms_key_arn
             delete_on_termination = true
           }
         }

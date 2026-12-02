@@ -190,7 +190,8 @@ spec:
               echo "DB is ready!"
       containers:
         - name: backend
-          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-backend:08e6d9f
+          # INC-007 lab: tag of the last dev-published build (run 37035982167); CI's manifest bot replaces this line with a digest ref.
+          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-backend:73922b0
           imagePullPolicy: Always
           ports:
             - containerPort: 5000
@@ -300,7 +301,8 @@ spec:
           effect: "NoSchedule"
       containers:
         - name: frontend
-          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:08e6d9f
+          # INC-007 lab: tag of the last dev-published build (run 37035982167); CI's manifest bot replaces this line with a digest ref.
+          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:73922b0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
