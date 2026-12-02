@@ -104,6 +104,12 @@ Not included: VPC interface endpoints for Secrets Manager and STS (≈ $7.30/end
 | gitleaks 8.30.1 on every changed path | no leaks |
 | Leaked Postgres value in the working tree | removed from the 3 working files; 4 evidence docs remain (§2) |
 
+**GitHub run `46931441109` on `bb654c9` (branch push):**
+- **Success:** lint ×2, test, dockerfile-lint ×2, sca ×2, image-scan ×2, pipeline-policy.
+- **IaC Security Scan failure:** 69 passed / 2 failed, the same two `CKV2_AWS_57` findings as locally.
+- **Secret Scan failure:** 116 commits scanned, the same 4 historical leaks as INC-007.
+- **Delivery blocked:** `Security gates passed` failed, and `Build & Push` and the CI bot were **skipped**, so nothing was published.
+
 Local runs prove the wiring. They do **not** prove the AWS path (IRSA, KMS, Secrets Manager); that needs the approved apply.
 
 ## 7. Approvals and blockers
