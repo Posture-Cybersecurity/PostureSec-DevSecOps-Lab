@@ -48,10 +48,11 @@ state underneath: SCA red on both apps, Checkov red, everything after them skipp
 | actionlint, pipeline policy, 16 seeded defects rejected | PASS (local) | exit 0 |
 | Original INC-007 workflow rejected by the policy | PASS (negative test) | 50 violations |
 | Secret scan (full reachable history) | **FAIL** | 4 historical leaks (blocker 1) |
-| Same gates on GitHub (PR → `dev`) | NOT_TESTED | needs the push + PR (owner raises the PR) |
-| PR run cannot publish or update the manifest | NOT_TESTED on GitHub | enforced structurally (`if:` + policy), not yet observed |
-| Post-merge publish → digest verify → bot pins `dev` | NOT_TESTED | needs a merge to `dev` + blocker 2 |
-| Failing gate blocks publish/bot on GitHub | NOT_TESTED on GitHub | the live secret-scan failure will show this on the first run |
+| Same gates on GitHub (branch push) | PASS ×7, FAIL ×1 | run `46907847617` on `a58d1fd`: lint ×2, test, dockerfile-lint ×2, sca ×2, iac-scan, image-scan ×2, pipeline-policy **success**; secret-scan **failure** (114 commits, 4 leaks: the same 4) |
+| Failing gate blocks publish + bot on GitHub | PASS | same run: `Security gates passed` → failure ("Gates not successful: secret-scan"); `Build & Push` and `CI bot` **skipped** |
+| Same gates on a PR → `dev` | NOT_TESTED | owner raises the PR |
+| PR run cannot publish or update the manifest | NOT_TESTED on GitHub | enforced structurally (`if:` + policy), not yet observed on a PR |
+| Post-merge publish → digest verify → bot pins `dev` | NOT_TESTED | needs a merge to `dev` + blockers 1–2 |
 
 Local runs are evidence that the fixes work. They are **not** the GitHub end-to-end proof
 the acceptance criteria require.
