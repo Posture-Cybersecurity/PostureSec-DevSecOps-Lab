@@ -126,3 +126,36 @@ Local runs prove the wiring. They do **not** prove the AWS path (IRSA, KMS, Secr
 `secretsmanager:CreateSecret, DescribeSecret, GetResourcePolicy, TagResource, DeleteSecret` (on `posture/dev/*`);
 `iam:CreateRole, GetRole, TagRole, DeleteRole, PutRolePolicy, GetRolePolicy, DeleteRolePolicy, ListRolePolicies, ListAttachedRolePolicies, ListInstanceProfilesForRole` (on `role/posturesec-eks-eso-reader`);
 plus existing S3/DynamoDB state access. It needs **no** `secretsmanager:GetSecretValue`: Terraform never reads values.
+
+## 8. Live environment reconciliation (2026-12-02, read-only)
+
+**Finding: no PostureSec EKS cluster is deployed in any account reachable from this host.** The ESO, IRSA and Secrets Manager checks against a live cluster cannot run until one exists.
+
+| Account | Local profile | Result |
+|---|---|---|
+| `637551066935` (Terraform target on this branch) | `postureblog-lab` | `InvalidClientTokenId`. The account has been unreachable since 2026-11-22 (`sprint7-hands-on/00-REPOINT-CHECKLIST.md`) |
+| `955685857950` (re-pointed lab account; `provider.tf` on `demo/dso-704` and `feature/sprint-7-hands-on`) | `posturesec-deployer` (the **account root user**) | Valid. `eks list-clusters` is empty in **every** region. CloudTrail: `CreateCluster` 2026-12-01 19:26 → `DeleteNodegroup` 21:30 → `DeleteCluster` 21:39 (UTC+1). State `s3://posturesec-tfstate-955685857950/eks/terraform.tfstate` went from 64 resources to **0** (serial 44, 2026-12-01 20:42 UTC). No NAT, EIP, non-default VPC, EC2, OIDC provider, Secrets Manager secret or EKS log group left. 4 customer KMS keys are `PendingDeletion`. Remaining: role `posturesec-tf-deployer-lab` (never used). vCPU quota is now 16 (on-demand) / 32 (spot), so the earlier quota blocker is gone |
+| `219366469043` | none (kubeconfig user falls back to the default chain, which is invalid) | API endpoint resolves but times out. No credentials for this account exist locally; its status is unknown. The repoint checklist marks the context for deletion |
+| `kind-posturesec` | n/a | Local kind cluster, not EKS |
+
+Kubeconfig: not updated, because there is no cluster to target. The `955685857950` context is stale (endpoint NXDOMAIN).
+
+### Repository vs live
+- This branch (from INC-007, which derives from `dev`) still targets the dead account: `terraform/provider.tf` (`allowed_account_ids`, state bucket) and the IRSA role ARN in `k8s/external-secrets.yaml`. The re-point to `955685857950` exists only on `demo/dso-704` / `feature/sprint-7-hands-on`, not on `dev`.
+- **Proposed change (not made):** cherry-pick the `provider.tf` re-point to `955685857950`, and change the role ARN in `k8s/external-secrets.yaml` to `arn:aws:iam::955685857950:role/posturesec-eks-eso-reader`. That account is still to be confirmed as the intended long-term target.
+
+### Security finding (account `955685857950`)
+- **Root access keys are present and root MFA is disabled** (`AccountAccessKeysPresent=1`, `AccountMFAEnabled=0`). Every call above ran as root.
+- Recommended, owner action:
+  1. Enable root MFA.
+  2. Use `posturesec-tf-deployer-lab` (its trust has no MFA condition; add one) through an `assume_role` profile, or IAM Identity Center.
+  3. Then deactivate and delete the root access key.
+
+### Real-AWS validation still outstanding (after the cluster exists and the apply is approved)
+1. `terraform plan` on the re-pointed config shows the 7 secret, KMS and IAM additions alongside the cluster stack.
+2. `aws iam get-role posturesec-eks-eso-reader`: the trust `sub` is `system:serviceaccount:posturesec:posturesec-secrets-reader` and `aud` is `sts.amazonaws.com`, with the cluster's OIDC provider ARN.
+3. `aws iam simulate-principal-policy` for that role: `GetSecretValue` is allowed on the 2 ARNs and denied on any other secret. `kms:Decrypt` is allowed only with `ViaService`.
+4. ESO installed and healthy (`kubectl get pods -n external-secrets`, CRDs `external-secrets.io/v1`).
+5. `kubectl get secretstore -n posturesec aws-secrets-manager`: `Ready=True` (this proves IRSA → STS → Secrets Manager).
+6. Existing Secrets: `kubectl get secret posturesec-db-secret ghcr-secret -n posturesec -o jsonpath='{.metadata.ownerReferences}'`. If unowned, decide whether ESO adopts them or the operator deletes them at cut-over. Do not test this by overwriting.
+7. `ExternalSecret`s `Ready=True`, `ghcr-secret` pulls from GHCR, backend rollout healthy, `/api/posts` 200.
