@@ -18,8 +18,8 @@
 data "aws_caller_identity" "current" {
   lifecycle {
     postcondition {
-      condition     = can(regex(":assumed-role/posturesec-tf-deployer-lab/", self.arn))
-      error_message = "Run Terraform as the posturesec-tf-deployer-lab role (docs/warroom/INC-007-SECRETS-MANAGER-EKS.md section 9), never as root."
+      condition     = can(regex(":assumed-role/posturesec-tf-deployer-lab/", self.arn)) || (var.allow_root_caller && self.arn == "arn:aws:iam::${self.account_id}:root")
+      error_message = "Run Terraform as the posturesec-tf-deployer-lab role (docs/warroom/INC-007-SECRETS-MANAGER-EKS.md section 9). Root only with the owner-authorised -var allow_root_caller=true."
     }
   }
 }
@@ -103,9 +103,10 @@ data "aws_iam_policy_document" "eso_reader_assume" {
 }
 
 resource "aws_iam_role" "eso_reader" {
-  name               = "${var.cluster_name}-eso-reader"
-  description        = "IRSA role: ESO reads ${local.secrets_prefix}/* for namespace ${local.eso_namespace}"
-  assume_role_policy = data.aws_iam_policy_document.eso_reader_assume.json
+  name                 = "${var.cluster_name}-eso-reader"
+  description          = "IRSA role: ESO reads ${local.secrets_prefix}/* for namespace ${local.eso_namespace}"
+  assume_role_policy   = data.aws_iam_policy_document.eso_reader_assume.json
+  permissions_boundary = data.aws_iam_policy.workload_boundary.arn
 }
 
 data "aws_iam_policy_document" "eso_reader" {

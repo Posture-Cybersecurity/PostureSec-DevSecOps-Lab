@@ -58,9 +58,23 @@ module "eks" {
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.private_subnets
 
-  # Security: private endpoint for in-VPC traffic, public for kubectl from the lab host
-  cluster_endpoint_public_access  = true
-  cluster_endpoint_private_access = true
+  # Security: nodes and in-VPC clients use the private endpoint. The public
+  # endpoint is the lab's admin path and only answers the allow-listed
+  # operator egress CIDRs (var.admin_cidrs) — never 0.0.0.0/0.
+  cluster_endpoint_public_access       = true
+  cluster_endpoint_public_access_cidrs = var.admin_cidrs
+  cluster_endpoint_private_access      = true
+
+  # Every module-created IAM role is capped by the workload boundary.
+  iam_role_permissions_boundary = data.aws_iam_policy.workload_boundary.arn
+
+  # Control-plane logs encrypted with the logs CMK (key policy must exist first,
+  # hence the reference through aws_kms_key_policy).
+  cloudwatch_log_group_kms_key_id        = aws_kms_key_policy.logs.key_id
+  cloudwatch_log_group_retention_in_days = 90
+
+  # Stable key administrators regardless of who runs Terraform.
+  kms_key_administrators = [local.deployer_role_arn]
 
   # API_AND_CONFIG_MAP: EKS access entries (preferred) plus legacy aws-auth
   authentication_mode = "API_AND_CONFIG_MAP"
@@ -86,8 +100,20 @@ module "eks" {
     vpc-cni    = { most_recent = true }
   }
 
-  # Allow the deploying principal (the assumed Terraform role) to manage the cluster
-  enable_cluster_creator_admin_permissions = true
+  # Explicit cluster admins instead of "whoever ran Terraform": the deployer
+  # role always; root only while the owner's lab exception is on.
+  enable_cluster_creator_admin_permissions = false
+  access_entries = {
+    for k, arn in local.cluster_admins : k => {
+      principal_arn = arn
+      policy_associations = {
+        admin = {
+          policy_arn   = "arn:${data.aws_partition.current.partition}:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+          access_scope = { type = "cluster" }
+        }
+      }
+    }
+  }
 
   # ---- Worker nodes ----
   # Standard managed node group: predictable instance type and cost.
@@ -102,14 +128,29 @@ module "eks" {
 
       # Explicit short IAM role name: the module would otherwise derive
       # "<name>-eks-node-group", which exceeds the 38-char name_prefix limit.
-      iam_role_name = "${var.cluster_name}-ng"
+      iam_role_name                 = "${var.cluster_name}-ng"
+      iam_role_permissions_boundary = data.aws_iam_policy.workload_boundary.arn
 
       min_size     = 2
       max_size     = 4
       desired_size = 2
 
-      disk_size = 20
-      disk_type = "gp3"
+      # Root volume set on the module's launch template itself. (disk_size /
+      # disk_type are ignored when the module uses its custom launch template,
+      # which left nodes on the AMI's unencrypted default.) The key policy must
+      # exist before the ASG launches instances, hence aws_kms_key_policy.ebs.
+      block_device_mappings = {
+        xvda = {
+          device_name = "/dev/xvda"
+          ebs = {
+            volume_size           = 20
+            volume_type           = "gp3"
+            encrypted             = true
+            kms_key_id            = aws_kms_key_policy.ebs.key_id
+            delete_on_termination = true
+          }
+        }
+      }
 
       labels = {
         role = "general"
@@ -156,9 +197,10 @@ data "aws_iam_policy_document" "ebs_csi_assume" {
 }
 
 resource "aws_iam_role" "ebs_csi" {
-  name               = "${var.cluster_name}-ebs-csi"
-  description        = "IRSA role for the EBS CSI driver in ${var.cluster_name}"
-  assume_role_policy = data.aws_iam_policy_document.ebs_csi_assume.json
+  name                 = "${var.cluster_name}-ebs-csi"
+  description          = "IRSA role for the EBS CSI driver in ${var.cluster_name}"
+  assume_role_policy   = data.aws_iam_policy_document.ebs_csi_assume.json
+  permissions_boundary = data.aws_iam_policy.workload_boundary.arn
 }
 
 resource "aws_iam_role_policy_attachment" "ebs_csi" {

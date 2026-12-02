@@ -184,6 +184,54 @@
         "iam:UntagRole"
       ],
       "Resource": "arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab"
+    },
+    {
+      "Sid": "CloudTrailProjectTrail",
+      "Effect": "Allow",
+      "Action": "cloudtrail:*",
+      "Resource": "arn:aws:cloudtrail:us-east-1:955685857950:trail/posturesec-*"
+    },
+    {
+      "Sid": "CloudTrailDescribe",
+      "Effect": "Allow",
+      "Action": [
+        "cloudtrail:DescribeTrails",
+        "cloudtrail:ListTrails",
+        "cloudtrail:LookupEvents"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "GuardDuty",
+      "Effect": "Allow",
+      "Action": "guardduty:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "CloudTrailBucket",
+      "Effect": "Allow",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::posturesec-cloudtrail-955685857950",
+        "arn:aws:s3:::posturesec-cloudtrail-955685857950/*"
+      ]
+    },
+    {
+      "Sid": "ServiceLinkedRolesForLabServices",
+      "Effect": "Allow",
+      "Action": "iam:CreateServiceLinkedRole",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "iam:AWSServiceName": [
+            "guardduty.amazonaws.com",
+            "malware-protection.guardduty.amazonaws.com",
+            "eks.amazonaws.com",
+            "eks-nodegroup.amazonaws.com",
+            "autoscaling.amazonaws.com"
+          ]
+        }
+      }
     }
   ]
 }
