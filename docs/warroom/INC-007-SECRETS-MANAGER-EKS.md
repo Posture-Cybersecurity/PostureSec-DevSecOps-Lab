@@ -222,3 +222,70 @@ The two remaining bootstrap steps are owner-run by necessity, not by choice:
   - proves `posturesec-tf` resolves to `assumed-role/posturesec-tf-deployer-lab/…`.
 
 Root key removal happens only after that proof, and after `posturesec-admin` alone can run `iam get-account-summary` with MFA. Sequence: deactivate, verify, then delete.
+
+## 10. Terraform plan for approval (2026-12-02, owner-authorised root planning)
+
+### 10.1 Identity and actions
+- **Identity:** `arn:aws:iam::955685857950:root` (profile `posturesec-deployer`), as explicitly authorised for planning only. Credentials were never printed or written anywhere new.
+- **Source:** this branch at `0f695f4`. The plan ran from a scratch copy of `terraform/` that differs from Git **only** by removing the root-guard postcondition on `data.aws_caller_identity`; the committed guard is unchanged.
+- **Backend:** `terraform init -reconfigure` read the existing S3 state (serial 44, 0 resources). `terraform plan -lock=false -out` was used to avoid the S3 lock-file write. Afterwards the state object was confirmed unchanged (794 bytes, 2026-12-01T20:42:25Z) and no lock object was created.
+- **Nothing was created, changed or destroyed in AWS.** Read-only calls: STS, EKS, S3/DynamoDB list/scan, the Pricing API, SSM public AMI parameter, `ec2:Describe*`, CloudTrail/GuardDuty listing.
+- **Evidence:** `docs/warroom/evidence/inc-007-terraform-plan-2026-12-02.txt` (full plan) and `.addresses.txt` (71 addresses). gitleaks: no leaks.
+
+### 10.2 Plan: **71 to add, 0 to change, 0 to destroy** (9 data reads)
+| Area | Resources |
+|---|---|
+| Networking | 1 VPC `10.0.0.0/16`; 6 subnets (3 private /20, 3 public /24, us-east-1a/b/c, no auto public IP); IGW; **1 NAT gateway + 1 EIP**; 2 route tables + 2 routes + 6 associations; default NACL/RT/SG adopted |
+| EKS | Cluster `posturesec-eks` **1.32**, API+audit+authenticator+controllerManager+scheduler logs, secrets envelope-encrypted with a module KMS key (rotation on), `API_AND_CONFIG_MAP`; endpoint private **and public `0.0.0.0/0`**; OIDC provider; 1 access entry + `AmazonEKSClusterAdminPolicy` for the **planning caller**; add-ons vpc-cni, kube-proxy, coredns, aws-ebs-csi-driver `v1.69.0-eksbuild.1` (IRSA) |
+| Compute | 1 managed node group: **2× t3.medium on-demand** (min 2 / max 4), AL2023, launch template with IMDSv2 required (hop limit 2); 2 SGs + 11 SG rules (cluster↔node only, no `0.0.0.0/0` ingress) |
+| IAM | Roles: cluster, node group, `posturesec-eks-ebs-csi`, `posturesec-eks-eso-reader`; 2 policies (cluster encryption + cluster); 8 attachments; 1 inline (ESO read) |
+| KMS | EKS secrets key + alias; `alias/posture/dev/secrets` key + key-ARN-scoped policy (rotation on, 30-day window) |
+| Secrets Manager | `posture/dev/database`, `posture/dev/ghcr`: **containers only, no value** (no `secret_string` in the plan), CMK, 7-day recovery |
+| Logging | `/aws/eks/posturesec-eks/cluster`, 90-day retention (not KMS-encrypted) |
+| Load balancing | **None** (the frontend Service is NodePort) |
+| Not in Terraform | ESO (`argocd/application-external-secrets.yaml`), Argo CD (`argocd/install.yaml`), app manifests, the 10 GiB DB PVC (created by the EBS CSI driver) |
+
+### 10.3 Cost (AWS Pricing API, us-east-1, retrieved 2026-12-02; 730 h/month)
+| Item | Unit price | Monthly |
+|---|---|---|
+| EKS control plane | $0.10/h | $73.00 |
+| 2× t3.medium | $0.0416/h each | $60.74 |
+| NAT gateway | $0.045/h + $0.045/GB | $32.85 + about $0.25–0.90 (5–20 GB, mostly image pulls) |
+| Public IPv4 (NAT EIP) | $0.005/h | $3.65 |
+| EBS gp3: 2× 20 GiB node roots + 10 GiB PVC | $0.08/GB-mo | $4.00 |
+| KMS: 2 keys | $1/key-version-month | $2.00 (rises to at most $6 as yearly rotations add versions) |
+| CloudWatch Logs (control plane) | $0.50/GB ingest, $0.03/GB-mo | about $0.50–2.50 (1–5 GB, estimate) |
+| Secrets Manager | $0.40/secret + $0.05/10k calls | $0.82 |
+| KMS / Secrets Manager API calls | $0.03/10k / $0.05/10k | < $0.05 |
+| **Total** | | **≈ $178–180/month ≈ $0.245/h ≈ $5.90/day** |
+
+- **Upfront:** none.
+- **One-day test window:** about $6; a week about $41.
+- **Already billing, outside the plan:** 3 orphaned 10 GiB volumes, $2.40/month.
+
+### 10.4 Security review of the plan
+| # | Finding | Severity | Recommendation (not applied; changes the plan) |
+|---|---|---|---|
+| 1 | Access entry is for the planning caller, `root`, so root would be cluster admin | **High, blocks this exact plan** | Do **not** apply this root-made plan. Apply only from a fresh plan made as `assumed-role/posturesec-tf-deployer-lab` (the committed guard enforces this). Only that one resource's principal changes |
+| 2 | Worker root volumes **unencrypted**: account EBS encryption by default is off, AMI is 20 GiB gp3 `Encrypted=false`, and the module ignores `disk_size`/`disk_type` with its custom launch template | High | Add `block_device_mappings` (gp3, 20 GiB, `encrypted = true`) to the node group, and/or enable account EBS encryption by default |
+| 3 | Public API endpoint `0.0.0.0/0` (CI already skips `CKV_AWS_39`) | Medium | Set `cluster_endpoint_public_access_cidrs` to the lab egress IP(s) |
+| 4 | Deployer role can create `posturesec*` roles with any policy (effective admin-equivalent) | Medium (only MFA admin can assume) | Require a permissions boundary on `iam:CreateRole` and pass it to the modules |
+| 5 | No CloudTrail trail and no GuardDuty in the account | Medium | One multi-region trail to the existing encrypted bucket pattern; GuardDuty (about $4+/month) |
+| 6 | Root access keys present; root MFA off | **High, owner** | §9.2 / §9.5; then delete the root key |
+| 7 | Control-plane log group not KMS-encrypted | Low | Optional `cloudwatch_log_group_kms_key_id` |
+| 8 | Single NAT (AZ single point of failure) | Low (dev) | Accept for dev |
+| 9 | `CKV2_AWS_57` secrets without automatic rotation | Owner decision | Exception with manual DSO-705 rotation, or a rotation design |
+
+### 10.5 Rollback
+- `terraform destroy` as the deployer role. The state is versioned and stays in the same bucket.
+- What destroy leaves behind:
+  - the KMS keys enter a 30-day pending deletion;
+  - the secrets enter a 7-day recovery window, so their names are blocked for 7 days;
+  - **the PVC's EBS volume survives**, because of `reclaimPolicy: Retain`, as happened 3 times already. Delete the PVC or volume deliberately before destroy.
+- No production data is involved.
+
+### 10.6 Approval checklist (before any apply)
+1. Bootstrap completed (§9.5): root MFA, `posturesec-admin` MFA + key, `posturesec-tf` returns the role ARN.
+2. Decide on findings 2–3. If accepted, I change the config, re-run Checkov and produce a new plan.
+3. Re-plan as the deployer role (`AWS_PROFILE=posturesec-tf-cached terraform plan -out tfplan`). Approve **that** plan (expected 71 to add; only the access-entry principal differs).
+4. Then `terraform apply tfplan` with the state lock on (writes `eks/terraform.tfstate.tflock`).
