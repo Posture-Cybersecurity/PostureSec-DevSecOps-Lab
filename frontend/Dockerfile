@@ -1,5 +1,5 @@
 # ---- Build stage ----
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci && npm cache clean --force
@@ -7,7 +7,11 @@ COPY . .
 RUN npm run build
 
 # ---- Production stage ----
-FROM nginx:1.27-alpine AS production
+# nginx 1.30 = current stable line (1.27 is end-of-life on Alpine 3.21).
+FROM nginx:1.30-alpine AS production
+
+# Security: pick up Alpine fixes newer than the base image.
+RUN apk --no-cache upgrade
 
 # Security: remove default nginx config
 RUN rm -rf /etc/nginx/conf.d/default.conf /usr/share/nginx/html/*
