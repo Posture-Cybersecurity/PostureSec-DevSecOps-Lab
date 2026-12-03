@@ -1,6 +1,10 @@
 # INC-007 — OWNER-RUN: store the GHCR image-PULL credential in posture/dev/ghcr.
 #
+#   Set-Location C:\Users\user\Documents\Organization\POSTURE\DevSecOps-Training\STUDENT-WORK\PostureSec-inc007-secrets-wt
 #   powershell -ExecutionPolicy Bypass -File deploy\secrets\put-ghcr-pull-secret.ps1
+#
+# The script exists only on branch warroom/inc-007-secrets-manager-eks-integration (this
+# worktree), not in the main PostureSec-DevSecOps-Lab checkout. See runbook §5.4.
 #
 # Use a NEW classic PAT with ONLY the read:packages scope (ideally owned by a bot
 # account with read access to the org packages). Never the previously exposed token,
@@ -31,7 +35,7 @@ try {
     & aws secretsmanager put-secret-value --secret-id $SecretId --secret-string "file://$tmp" --profile $AwsProfile --region us-east-1 --query VersionStages --output text
     if ($LASTEXITCODE -ne 0) { throw 'put-secret-value failed' }
     Write-Host "$SecretId updated (value not displayed). Force ESO to refresh:"
-    Write-Host '  kubectl annotate externalsecret ghcr-secret -n posturesec force-sync=$(Get-Date -UFormat %s) --overwrite'
+    Write-Host '  kubectl --context inc007-posturesec-eks annotate externalsecret ghcr-secret -n posturesec force-sync=$(Get-Date -UFormat %s) --overwrite'
 } finally {
     if (Test-Path $tmp) { Remove-Item $tmp -Force }
     [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
