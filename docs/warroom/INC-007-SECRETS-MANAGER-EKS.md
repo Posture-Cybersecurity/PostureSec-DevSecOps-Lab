@@ -22,7 +22,7 @@ External Secrets Operator 2.15.0 (controller: no AWS permissions)
 
 - **Values never enter Git or Terraform.** Terraform creates the secret containers, KMS key and role, and outputs ARNs only. It has no `aws_secretsmanager_secret_version`, so plan and state hold no plaintext. Values are written out-of-band (§5).
 - **Runtime, not hardcoded.** The backend and db already read `posturesec-db-secret` / `ghcr-secret` by name, so `k8s/posturesec.yaml` workloads are **unchanged**. ESO now produces those Secrets in place of `kubectl create secret`.
-- **Publish and pull credentials are separate.** CI publishes with its own `GITHUB_TOKEN` (`packages: write`, `build-push` job only), which never reaches AWS or the cluster. The cluster pulls with a dedicated `read:packages`-only credential in `posture/dev/ghcr`.
+- **Publish and pull credentials are separate.** CI publishes with its own `GITHUB_TOKEN` (`packages: write`, `build-push` job only), which never reaches AWS or the cluster. The cluster pulls with a dedicated `read:packages`-only credential in `posture/dev/ghcr`. *(Design intent. As deployed on 2026-12-03 the stored token is over-scoped: §11.4 finding 7.)*
 - **`posture/dev/docker-registry` is not created.** Nothing needs it: app images are on GHCR, and postgres and busybox come from `public.ecr.aws` without auth. `k8s/dockerhub-secret.yaml.example` is referenced by no workload.
 - **Why IRSA and not Pod Identity.** The cluster already has an OIDC provider and an approved IRSA role (EBS CSI, `main.tf`). Pod Identity would need a new `eks-pod-identity-agent` add-on (a change to the existing cluster plus a DaemonSet on every node). IRSA reuses what is deployed. The trust is scoped to one ServiceAccount in one namespace. The ESO controller itself gets no role, so a SecretStore in another namespace cannot borrow it.
 
@@ -341,16 +341,16 @@ Per day after the trial ≈ $6.1–6.5. The three orphaned volumes add $2.40/mon
 | 2e | GuardDuty us-east-1 | `ENABLED`. EKS audit logs and S3 data events on; paid extras off. | MEASURED |
 | 2f | EKS control-plane logs on KMS | Log group on `alias/posture/dev/logs`, 90 days, streams arriving | MEASURED |
 | 3 | Workload identity limited to the intended secrets | Reader role can read `posture/dev/database`. `ListSecrets`, other ARNs, `PutSecretValue`, S3 and IAM are denied. Trust accepts only `posturesec/posturesec-secrets-reader` with audience `sts.amazonaws.com`. `kms:Decrypt` works only via Secrets Manager. The ESO controller itself has no AWS role. | TESTED |
-| 4 | ESO sync | SecretStore `Valid`. `posturesec-db-secret` `SecretSynced` (3 keys, owned by its ExternalSecret). `ghcr-secret` `SecretSyncedError: Secret does not exist` because the owner has not supplied the value. | MEASURED |
-| 5 | Backend ↔ DB | DB accepts the ESO-provided credential over `scram-sha-256` and rejects a wrong one. **Backend pods are not running** (item 6), so the app-level connection is untested. | TESTED (DB auth) / UNVERIFIED (backend) |
-| 6 | GHCR pull with `imagePullSecrets` | **Blocked.** No `read:packages` token yet; pulls fail closed with `401 Unauthorized`. The images are private (anonymous HTTP 403). | MEASURED (fail-closed) / UNVERIFIED (success) |
-| 7 | Pods Ready | DB 1/1. Backend and frontend `ErrImagePull`. Argo CD 7/7 and ESO 3/3 Running. | MEASURED |
-| 8 | Backend/frontend connectivity | Not possible until item 6. Config checked: nginx `/api/` → `posturesec-backend:5000`, `/api/health` route exists. | STATIC_INSPECTION / UNVERIFIED |
+| 4 | ESO sync | SecretStore `Valid`. `posturesec-db-secret` `SecretSynced` (3 keys, owned by its ExternalSecret). `ghcr-secret` `SecretSynced` after a forced refresh on 2026-12-03 (`dockerconfigjson`, registry `ghcr.io`, fields `auth password username`; 0 ESO errors since). Before the owner supplied the value it failed closed with `Secret does not exist`. | MEASURED |
+| 5 | Backend ↔ DB | DB accepts the ESO-provided credential over `scram-sha-256` and rejects a wrong one. Both backend pods log `DB is ready!` / `Database tables initialized` (the server listens only after `initDB()` succeeds) and created `users`/`sessions`; read-only `GET /api/posts`, which queries Postgres and returns 500 on failure, returns 200 `[]` (runbook §7.5). Writes were not exercised. | TESTED |
+| 6 | GHCR pull with `imagePullSecrets` | Without the token, pulls failed closed (`401`; anonymous `403`). With it, backend and frontend `:73922b0` pulled successfully from ghcr.io using `imagePullSecrets: ghcr-secret` (2026-12-03 10:10 UTC). **But the token's scopes are `repo, write:packages`, not `read:packages`** (finding 7), so push and pull credentials are not yet separate. | TESTED (pull) / MEASURED (scope finding) |
+| 7 | Pods Ready | DB 1/1, backend 2/2, frontend 2/2 Ready (rollouts complete). Argo CD 7/7 and ESO 3/3 Running. | MEASURED |
+| 8 | Backend/frontend connectivity | Through a port-forward to the frontend Service: `/` 200 (app HTML), `/api/health` 200 JSON and `/api/posts` 200 via the nginx `/api/` proxy to `posturesec-backend:5000`, unknown `/api/…` 404; the backend direct also returns 200. Browser-level UI flows were not exercised. | TESTED |
 | 9 | PR validation, gates fail closed | Draft PR #65 (`pull_request` run 46951163754) and push run 46950036472: IaC and Secret Scan fail, the aggregator fails, Build & Push is skipped. Findings are unchanged from before this work (plus the 6 known findings on the new security resources). | TESTED |
 | 10 | Post-merge publish | Merge to `dev` not authorised | UNVERIFIED |
-| 11 | Digest and manifest-bot verification | Depends on item 10. Manifest pinned to tag `:73922b0` (last `dev` publish, not the `08e6d9f` incident image). The digest cannot be resolved without a pull token. | UNVERIFIED |
-| 12 | Argo sync | `external-secrets` Synced/Healthy. `posturesec` Synced at `5b1d1dc`, **Degraded** (item 6). | MEASURED |
-| 13 | Health and logs | No app logs (pods not started). DB log: one `FATAL password authentication failed`, which was the deliberate wrong-password test (item 5). ESO: the expected `ghcr-secret` error, plus 2 first-reconcile errors on `posturesec-db-secret` (`SecretStore` not ready yet) that resolved on retry. Argo CD application controller: 0 errors. | MEASURED / UNVERIFIED (app) |
+| 11 | Digest and manifest-bot verification | Running images are backend `sha256:af4b76fb…c251` and frontend `sha256:ff3e111a…d68a`, **identical** to the digests CI run 37035982167 (`dev` push, `73922b0`) published (full values in runbook §7.5). The manifest still references the tag, not the digest; the post-merge publish and manifest bot depend on item 10. | MEASURED (digest match) / UNVERIFIED (bot) |
+| 12 | Argo sync | `external-secrets` Synced/Healthy. `posturesec` **Synced/Healthy** at `c4ccdc9` (2026-12-03; it was Degraded until item 6). | MEASURED |
+| 13 | Health and logs | Backend logs: startup and DB init only, 0 error-like lines; frontend: probe and test requests all 200, 0 errors. DB: one `FATAL password authentication failed`, which was the deliberate wrong-password test (item 5). ESO: 2 first-reconcile errors (2026-12-02) and the pre-token `ghcr-secret` errors, 0 since the token was stored. Argo CD application controller: 0 errors. | MEASURED |
 | 14 | No credentials in Git, state, manifests, logs, CloudTrail, docs or temp files | Every source "not found", with a positive control (runbook §7.3). The credential was never on a command line. | TESTED |
 
 ### 11.4 Findings raised by the deployment (not fixed: outside the approved scope)
@@ -365,9 +365,10 @@ Per day after the trial ≈ $6.1–6.5. The three orphaned volumes add $2.40/mon
    - Plus 31 pre-existing Kubernetes findings.
 5. Gitleaks: 4 findings in sprint-7 evidence docs (owner decision, unchanged).
 6. The Argo CD initial admin secret still exists. It is not exposed (no Service of type LoadBalancer).
+7. **The GHCR pull credential is over-privileged** (MEASURED 2026-12-03 via the GitHub API `X-OAuth-Scopes` header; the value was never printed). The token stored in `posture/dev/ghcr` has `repo, write:packages`, not `read:packages` only, and expires 2026-12-28. Anyone who can read Secrets in `posturesec` or the Secrets Manager secret could push images and read or write the repos. This breaks the push/pull separation requirement (§1). Fix: owner action 1.
 
 ### 11.5 Owner actions, in order
-1. Run `deploy/secrets/put-ghcr-pull-secret.ps1` with a **new `read:packages`-only** PAT. Then re-run runbook §8, "Re-verify". This unblocks items 5–8 and 13.
+1. **Done 2026-12-03, but with the wrong scope (finding 7).** Run `deploy/secrets/put-ghcr-pull-secret.ps1` again with a **new `read:packages`-only** PAT, force ESO, confirm the runbook §7.5 scope check returns `read:packages`, then revoke the current `repo, write:packages` token in GitHub.
 2. Run `deploy/iam/bootstrap-admin-mfa.ps1`. Then re-plan as the deployer, without `allow_root_caller`, which removes the root access entry. Then delete the root access keys and enable root MFA.
 3. Decide on findings 1–2 and on the orphaned resources (inventory items 9–12).
 4. Rotate or delete the Argo CD initial admin secret.

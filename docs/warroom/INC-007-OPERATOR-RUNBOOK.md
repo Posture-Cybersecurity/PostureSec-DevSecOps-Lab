@@ -194,7 +194,12 @@ kubectl rollout restart deploy/posturesec-backend -n posturesec
 Expected: `ALTER ROLE` is suppressed by `-q` (no output), backend becomes Ready. Automated rotation
 remains the deferred finding.
 
-### 3.2 GHCR image-pull credential — `OWNER`
+### 3.2 GHCR image-pull credential — `OWNER, EXECUTED 2026-12-03 10:06:50 UTC` (version `919d7fb2-…`, `AWSCURRENT`)
+> **Finding (MEASURED 2026-12-03, §7.5):** the token actually stored has scopes `repo, write:packages`,
+> not `read:packages` only, and expires 2026-12-28. Pulls work, but push and pull credentials are
+> **not** separate yet. Replace it: run this script again with a `read:packages`-only PAT, force ESO,
+> confirm the scope check in §7.5 shows `read:packages`, then revoke the old token in GitHub.
+
 Where: PowerShell · Identity: root (or admin once bootstrapped) · Needs: `secretsmanager:PutSecretValue`
 
 ```powershell
@@ -277,6 +282,7 @@ Expected and measured:
 - SecretStore `Valid`; `posturesec-db-secret` `SecretSynced` (keys `POSTGRES_DB POSTGRES_PASSWORD POSTGRES_USER`, owned by its ExternalSecret).
 - DB pod `Running`, PVC `Bound`.
 - **Until §3.2 is done:** `ghcr-secret` shows `SecretSyncedError` (`Secret does not exist`), backend and frontend pods show `ErrImagePull` (`401 Unauthorized`), and the app reports `Degraded`. This is the intended fail-closed state.
+- **After §3.2 (2026-12-03, §7.5):** `ghcr-secret` `SecretSynced`, all 4 app pods `Running`, app `Synced/Healthy` at `c4ccdc9`.
 
 ## 7. End-to-end tests — `EXECUTED 19:07–19:20`
 
@@ -339,13 +345,45 @@ Draft PR #65, created 19:22. The push run `46950036472` and the `pull_request` r
 
 **Do not merge or mark the PR ready.**
 
+### 7.5 Private image pulls and application path — `EXECUTED 2026-12-03 10:08–10:20 UTC`
+Identity: root (`sts get-caller-identity` → `955685857950`, `us-east-1`). Every step reads metadata only; no secret value was printed.
+
+```bash
+aws secretsmanager list-secret-version-ids --secret-id posture/dev/ghcr --query 'Versions[].{id:VersionId,stages:VersionStages,created:CreatedDate}'
+$K -n posturesec annotate externalsecret ghcr-secret force-sync=$(date +%s) --overwrite
+$K -n posturesec get externalsecret -o wide
+# key names / registry only (python prints dict keys, never values)
+$K -n posturesec get secret ghcr-secret -o jsonpath='{.data.\.dockerconfigjson}' | python -c '<print auths keys and non-empty field names>'
+# pods stuck in ImagePullBackOff were deleted so the ReplicaSets retried at once (no Deployment spec change, no Argo drift)
+$K -n posturesec delete pod <3 backoff pods> --wait=false
+$K -n posturesec rollout status deploy/posturesec-backend; $K -n posturesec rollout status deploy/posturesec-frontend
+$K -n posturesec get events --field-selector reason=Pulled
+$K -n posturesec get pods -o jsonpath='{...imagePullSecrets, .status.containerStatuses[0].imageID}'
+# read-only HTTP checks through port-forwards (frontend nginx proxies /api/ to the backend Service)
+$K -n posturesec port-forward svc/posturesec-frontend 18080:80 & $K -n posturesec port-forward svc/posturesec-backend 15000:5000 &
+curl -s -w '%{http_code}' localhost:18080/ ; curl localhost:18080/api/health ; curl localhost:18080/api/posts ; curl localhost:18080/api/does-not-exist ; curl localhost:15000/api/posts
+$K -n posturesec exec deploy/posturesec-db -- psql -U posturesec_user -d posturesec_db -Atc "select tablename from pg_tables where schemaname='public'"
+$K -n posturesec logs <each app pod>; $K -n posturesec logs -l app.kubernetes.io/name=posturesec-db --tail=-1 | grep -iE 'error|fatal'
+gh run view 37035982167 --log | grep -oE 'posturesec-(backend|frontend)[^ ]*sha256:[0-9a-f]{64}' | sort -u
+# token scope: the token is written into a curl config file (umask 077, scratch dir) and deleted; only the scope header is printed
+curl -s -o /dev/null -D - -K <cfg> https://api.github.com/ | grep -iE '^(HTTP/|x-oauth-scopes|github-authentication-token-expiration)'
+```
+Measured:
+- `posture/dev/ghcr`: 1 version, `AWSCURRENT`, created 10:06:50 UTC.
+- `ghcr-secret`: `SecretSynced`, type `kubernetes.io/dockerconfigjson`, registry `ghcr.io`, fields `auth password username`, owned by its ExternalSecret. ESO errors since 10:05: 0.
+- Pull events: backend and frontend `:73922b0` "Successfully pulled" from ghcr.io (3.5–4.0 s); every app pod uses `imagePullSecrets: ghcr-secret` and the `default` SA. The 401s from before the token and the anonymous 403 (2026-12-02) are the negative controls.
+- Running digests: backend `sha256:af4b76fbdf90a77234cdc983083cd94b0ddf2968a6852776cb8871042723c251`, frontend `sha256:ff3e111a72758501e755e854ec93e454f8fc36fe3b2b0f66cfe9ff74be00d68a`. Both are **identical** to the digests CI run `37035982167` (`dev`, push, `73922b0`) published.
+- Frontend `/` → 200 (`PostureSec — Posture Cybersecurity`); `/api/health` via nginx → 200 JSON; `/api/posts` via nginx → 200 `[]` (the route queries Postgres and returns 500 on failure); `/api/does-not-exist` → 404; backend `/api/posts` direct → 200.
+- Backend logs: `DB is ready!`, `Database tables initialized`, `running on port 5000`; tables `comments posts sessions users` exist (`users`/`sessions` are created only by the backend). Error-like lines: backend 0, frontend 0, DB 1 (the deliberate wrong-password test of §7.2, 2026-12-02 19:19).
+- Argo CD `posturesec`: `Synced/Healthy` at `c4ccdc9`.
+- **Token scopes: `repo, write:packages`** (expires 2026-12-28 10:32 UTC). The temp config file was confirmed deleted.
+
 ## 8. Future steps (not executed)
 
 | Step | Who | Command / action | Unblocks |
 |---|---|---|---|
-| GHCR pull credential | OWNER | §3.2 | `ghcr-secret` sync, backend/frontend pull, backend↔DB and frontend↔backend checks |
-| Re-verify after §3.2 | operator | `$K -n posturesec get externalsecret ghcr-secret; $K -n posturesec rollout status deploy/posturesec-backend deploy/posturesec-frontend; $K -n posturesec logs deploy/posturesec-backend --tail=50; $K -n posturesec port-forward svc/posturesec-frontend 8080:80` then `curl -s localhost:8080/ ; curl -s localhost:8080/api/health` | E2E items 7–9, 13 |
-| Digest pin | operator | `docker buildx imagetools inspect ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-backend:73922b0` (logged in with the read-only token) → replace `:73922b0` with `@sha256:…` | Immutable images |
+| Replace the GHCR token with a pull-only one | OWNER | §3.2 with a **`read:packages`-only** PAT → force ESO → re-run the §7.5 scope check (expect `X-OAuth-Scopes: read:packages`) → revoke the current `repo, write:packages` token in GitHub | Push/pull credential separation |
+| Digest pin in the manifest | operator (needs approval: changes the deployed manifest) | replace `:73922b0` with `@sha256:af4b76fb…c251` (backend) and `@sha256:ff3e111a…d68a` (frontend), both verified in §7.5 | Immutable images |
 | Admin MFA bootstrap | OWNER | §1.4, then `AWS_PROFILE=posturesec-tf-cached terraform plan` (without `allow_root_caller`). That plan removes the `root` access entry. | Stop using root |
 | Remove root access keys, enable root MFA | OWNER (console) | IAM → Security credentials | Root hardening (deferred) |
 | Enable NetworkPolicy enforcement | approval needed | vpc-cni add-on `configuration_values = jsonencode({ enableNetworkPolicy = "true" })` (measured: `--enable-network-policy=false`) | The repo's NetworkPolicies are not enforced today |
