@@ -5,8 +5,8 @@
 | Account / region | `955685857950` / `us-east-1` (IAM is global) |
 | Branch | `warroom/inc-007-secrets-manager-eks-integration` (draft PR #65 → `dev`; **do not merge**) |
 | Worktree | `C:\Users\user\Documents\Organization\POSTURE\DevSecOps-Training\STUDENT-WORK\PostureSec-inc007-secrets-wt` |
-| Window covered | 2026-12-02 16:35 UTC → 2026-12-03 10:20 UTC, then the documentation audit on 2026-12-03 |
-| State | Lab deployed and running (about $6/day). Security validation done; cleanup **not** done. Not production-ready. |
+| Window covered | 2026-12-02 16:35 UTC → 2026-12-03 10:20 UTC, the documentation audit on 2026-12-03, and the Phase A teardown 2026-12-03 12:57–13:21 UTC |
+| State | **Torn down 2026-12-03 (Phase A, owner-approved; §16, main doc §12).** The CloudTrail chain, the state backend and the IAM admin path remain (≈ $3.5–3.7/month). Phase B is not done. Not production-ready. |
 
 This is the **canonical** handover for the INC-007 Secrets Manager + EKS workstream. It was rebuilt
 on 2026-12-03 by comparing every shell command in the session's execution history
@@ -172,6 +172,11 @@ Once §3.4 is done, the expected ARN becomes `arn:aws:sts::955685857950:assumed-
 | 22 | 10:08–10:13 | ESO force-sync; pull recovery; app path; logs; digests; token-scope check | agent | EXECUTED | §8, §9.5–9.6, §5.5 |
 | 23 | 10:15–10:16 | Docs commits `a52ea81`, `75c2915` | agent | EXECUTED | §11 |
 | 24 | 12-03 (audit) | GHCR scope investigation (read-only); docs and test scripts rebuilt | agent | EXECUTED | §5.5, §17 |
+| 25 | 12-03 12:57–12:58 | A1: delete Argo Applications `posturesec`, `external-secrets` | agent | EXECUTED (owner-approved) | §16.1 |
+| 26 | 12:58–13:00 | Pre-checks; fresh re-plan identical to the approved 83-destroy plan | agent | EXECUTED | §16.2 |
+| 27 | 13:01–13:13 | A2: apply the saved Phase A destroy plan (83 destroyed) | agent | EXECUTED (owner-approved) | §16.2 |
+| 28 | 13:13–13:19 | Verification of destroyed and retained resources | agent | EXECUTED | §16.3 |
+| 29 | 13:20 | A3: delete DB volume `vol-0fe3e549108fc0653` | agent | EXECUTED (owner-approved) | §16.4 |
 
 ---
 
@@ -1070,37 +1075,126 @@ Encountered problems are marked **(seen)**, with when they happened. The others 
 
 ---
 
-## 16. Cleanup — `NOT EXECUTED — DESTRUCTIVE`
+## 16. Cleanup — Phase A `EXECUTED 2026-12-03 12:57–13:21` (owner-approved) · Phase B `NOT EXECUTED`
 
-Run only on the owner's explicit instruction, in this order. Each step is irreversible or loses data. Run §1.5 first.
+Closure report: main doc §12. Verbatim evidence: `docs/warroom/evidence/inc-007-teardown-2026-12-03-record.txt`.
+Phase A removed the application infrastructure. Phase B items are owner decisions and each needs its own approval.
+Run §1.5 before every step.
+
+### 16.1 A1 — Argo CD applications — `EXECUTED 12:57:12–12:58:14` · agent
 
 ```bash
-# 16.1 Kubernetes first, so resources created by controllers are released
-$K -n argocd delete application posturesec            # finalizer cascades to the posturesec namespace objects
-$K -n argocd delete application external-secrets
-$K delete namespace posturesec external-secrets
-$K delete -n argocd -f argocd/install.yaml && $K delete namespace argocd
-# 16.2 The PVC volume survives (StorageClass reclaimPolicy: Retain): note its id, then delete it after the cluster is gone
-aws ec2 describe-volumes --filters Name=tag:kubernetes.io/created-for/pvc/name,Values=posturesec-db-pvc --query 'Volumes[].[VolumeId,State,CreateTime]'
-# 16.3 Terraform destroy: review the destroy plan first and save it like an apply plan
-cd terraform && terraform plan -destroy -var allow_root_caller=true -out=destroy.tfplan && terraform apply destroy.tfplan
-#      Expect: the KMS keys scheduled for deletion (30-day window). The CloudTrail bucket delete FAILS while it holds logs
-#      (no force_destroy, by design). Decide on log retention before emptying it.
-# 16.4 Orphans (owner decision per INC-007-MANUAL-RESOURCE-INVENTORY.md)
-aws ec2 delete-volume --volume-id <vol-id>                       # items 9–11, 13
-aws ec2 delete-launch-template --launch-template-id lt-01688ce77412df8c8   # item 12
-# 16.5 Secret values: destroy deletes them with a 7-day recovery window. To purge immediately (irreversible):
-aws secretsmanager delete-secret --secret-id posture/dev/database --force-delete-without-recovery
-aws secretsmanager delete-secret --secret-id posture/dev/ghcr --force-delete-without-recovery
-# 16.6 GitHub: revoke the GHCR pull token (owner, github.com → Settings → Developer settings → Tokens (classic))
-# 16.7 Local
-kubectl config delete-context inc007-posturesec-eks
+$K -n argocd get applications -o custom-columns=NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status,FIN:.metadata.finalizers
+$K -n argocd delete application posturesec       --wait=true --timeout=300s   # finalizer cascades to the posturesec namespace objects
+$K -n argocd delete application external-secrets --wait=true --timeout=300s
+$K get pv -o custom-columns=NAME:.metadata.name,RECLAIM:.spec.persistentVolumeReclaimPolicy,PHASE:.status.phase,VOL:.spec.csi.volumeHandle
 ```
-Do **not** delete:
+MEASURED: both deleted, `posturesec` namespace NotFound, PV `pvc-247b280d-885b-4cdc-95de-7d6cbd9dcde7` `Retain`/`Released`,
+volume `vol-0fe3e549108fc0653` `available`. Argo CD and ESO themselves were not uninstalled; they went with the cluster.
+
+### 16.2 A2 — targeted Terraform destroy — `EXECUTED 13:01:28–13:13:09` · agent
+
+The CloudTrail chain is left out on purpose (11 resources: the trail, its bucket and 6 bucket configs, and the logs CMK with its alias and policy).
+It records the teardown; removing it is Phase B.
+
+```bash
+cd terraform
+T=""; for a in aws_eks_addon.ebs_csi aws_guardduty_detector.this aws_iam_role.ebs_csi aws_iam_role.eso_reader \
+  aws_iam_role_policy.eso_reader aws_iam_role_policy_attachment.ebs_csi aws_kms_alias.ebs aws_kms_alias.secrets \
+  aws_kms_key.ebs aws_kms_key.secrets aws_kms_key_policy.ebs aws_kms_key_policy.secrets \
+  aws_secretsmanager_secret.runtime module.eks module.vpc; do T="$T -target=$a"; done
+terraform plan -destroy -input=false -no-color -var allow_root_caller=true $T -out=inc007-destroy-phaseA.tfplan
+#   reviewed and approved: Plan: 0 to add, 0 to change, 83 to destroy; sha256 33d810f4de95ec0cd967bbd58050f3e8ceb4840646d1f2c666517db8eb70455c
+# Immediately before apply: identity guard, region, `terraform workspace show` (default), state count (94 managed),
+# sha256 of the plan file, and a fresh re-plan to another file compared address-by-address (0 differences).
+terraform apply -input=false -no-color inc007-destroy-phaseA.tfplan     # saved plan; never -auto-approve, never `terraform destroy`
+```
+MEASURED: `0 added, 0 changed, 83 destroyed`, exit 0, in 11m41s. The node group took 8m9s, the cluster 2m47s and the NAT 1m2s.
+Terraform prints "Applied changes may be incomplete" after any `-target` apply; that is expected.
+Afterwards `terraform state list` holds exactly the 11 CloudTrail-chain entries.
+
+### 16.3 Verification — `EXECUTED 13:13–13:19` · agent (read-only)
+
+```bash
+aws eks describe-cluster --name posturesec-eks          # ResourceNotFoundException
+aws ec2 describe-instances --filters Name=instance-state-name,Values=pending,running,stopping,stopped   # none
+aws ec2 describe-nat-gateways --nat-gateway-ids nat-0befa3552ddae3c49 --query 'NatGateways[].State'      # deleted
+aws ec2 describe-addresses; aws ec2 describe-vpcs        # no EIPs; only the default VPC
+MSYS_NO_PATHCONV=1 aws logs describe-log-groups --log-group-name-prefix /aws/eks      # none (Git Bash rewrites /aws/... without MSYS_NO_PATHCONV)
+aws iam list-open-id-connect-providers; aws iam list-instance-profiles               # none
+aws kms describe-key --key-id <id> --query KeyMetadata.KeyState                       # PendingDeletion for 00fd8f5f, bdc476a2, 7c1c2d19
+aws secretsmanager list-secrets --include-planned-deletion --query 'SecretList[].[Name,DeletedDate]'
+aws guardduty list-detectors                                                          # empty
+aws cloudtrail get-trail-status --name posturesec-dev-trail --query IsLogging          # true
+```
+The Tagging API still listed deleted ENIs, instances, volumes and the NAT for some minutes (eventual consistency).
+Each of those was checked directly with `describe-*` and returned NotFound or terminated.
+
+### 16.4 A3 — INC-007 database volume — `EXECUTED 13:20:35` · agent
+
+Only after the cluster returns ResourceNotFound and no instance is running. Guarded against deleting the wrong volume:
+```bash
+V=vol-0fe3e549108fc0653
+aws ec2 describe-volumes --volume-ids $V --query 'Volumes[0].[State,length(Attachments),Tags[?Key==`kubernetes.io/created-for/pv/name`].Value|[0]]' --output text
+#   must print exactly: available  0  pvc-247b280d-885b-4cdc-95de-7d6cbd9dcde7
+aws ec2 delete-volume --volume-id $V && aws ec2 wait volume-deleted --volume-ids $V
+```
+MEASURED: deleted; `describe-volumes` → `InvalidVolume.NotFound`. The database held 0 rows, so no snapshot was taken.
+
+### 16.5 Phase B — `NOT EXECUTED`; each item needs a separate owner approval
+
+| Item | Command (reference only) | Note |
+|---|---|---|
+| CloudTrail chain (11 state entries) | `terraform plan -destroy -var allow_root_caller=true -out=phaseB.tfplan` → review → `terraform apply phaseB.tfplan` | **Owner runs it**: it turns off the audit log. The bucket delete fails while it holds logs (no `force_destroy`, by design), so decide on log retention and export first. |
+| Orphan volumes (inventory items 9–11) | `aws ec2 delete-volume --volume-id <vol-id>` | Pre-INC-007; ownership uncertain. Snapshot first if the data is wanted. |
+| Orphan launch template (item 12) | `aws ec2 delete-launch-template --launch-template-id lt-01688ce77412df8c8` | Free; ownership uncertain |
+| Purge secrets before 2026-12-10 | `aws secretsmanager delete-secret --secret-id <name> --force-delete-without-recovery` | Irreversible. Otherwise AWS purges them on 2026-12-10. |
+| GHCR token | github.com → Settings → Developer settings → Tokens (classic) → revoke | Closes finding 7 |
+| Admin MFA, then root access key | §3.4, then IAM console | Inventory items 4–5 |
+| Local kube context | `kubectl config delete-context inc007-posturesec-eks` | Points at a deleted cluster |
+| AWS Business Support+ | Billing console | $29.00 charged 2026-12-01 (MEASURED); account-level, not INC-007 |
+
+### 16.6 Do not delete
+
 - `posturesec-tfstate-955685857950` or `posturesec-tf-lock` (other branches use them);
 - the IAM boundaries, the deployer role or the admin user (the account's admin path);
 - any service-linked role;
 - the evidence in `docs/warroom/evidence/`.
+
+### 16.7 Teardown evidence files
+
+| File | Content |
+|---|---|
+| `inc-007-destroy-phaseA-2026-12-03.txt` | Destroy plan, human-readable |
+| `inc-007-destroy-phaseA-2026-12-03.addresses.txt` | The 83 addresses, all `delete` |
+| `inc-007-destroy-phaseA-2026-12-03.tfplan` / `.sha256` | The approved plan file and its checksum |
+| `inc-007-destroy-phaseA-2026-12-03-apply.log` | The apply output |
+| `inc-007-teardown-2026-12-03-record.txt` | A1, pre-checks, re-plan comparison, verification, A3, Cost Explorer extract |
+
+### 16.8 Recreate the environment — `FUTURE`, not tested · engineer with owner approval
+
+The Terraform code, manifests and scripts on this branch are unchanged by the teardown. The CloudTrail chain still exists,
+so a fresh plan should only re-create the Phase A set.
+
+```bash
+# 0. Worktree on warroom/inc-007-secrets-manager-eks-integration (§1.2); environment (§1.3); identity guard (§1.5)
+cd terraform && terraform init -input=false            # same S3 backend and key
+# 1. Plan, review and save. Expect about 83 to add, 0 change, 0 destroy. Stop on any change or destroy.
+#    After the admin MFA bootstrap, run as the deployer without allow_root_caller (§3.4); until then the root lab exception applies.
+terraform plan -input=false -var allow_root_caller=true -out=recreate.tfplan
+terraform show -no-color recreate.tfplan > ../docs/warroom/evidence/inc-007-recreate-plan-<date>.txt; sha256sum recreate.tfplan
+terraform apply -input=false recreate.tfplan            # after owner approval of the plan and cost (main doc §11.2: about $6/day)
+# 2. Secrets: the names posture/dev/database and posture/dev/ghcr are pending deletion until 2026-12-10 13:02 UTC.
+#    Before then Terraform cannot create them: wait, or have the owner purge them (§16.5). Do not restore the old values;
+#    they were encrypted with the secrets CMK, which is now pending deletion.
+#    Then store the values: §5.2 (database, agent) and §5.4 (GHCR, owner script).
+# 3. Cluster access and add-ons
+aws eks update-kubeconfig --name posturesec-eks --alias inc007-posturesec-eks          # §7.1
+#    Argo CD (§7.3), ESO Application (§7.4), posturesec Application (§7.5), ESO force-sync (§8.1)
+# 4. Tests: §9.1–9.6 (IRSA, trust/KMS, DB auth, credential sweep, image pulls, digests)
+```
+New resources get new IDs (VPC, cluster OIDC issuer, KMS keys, the PVC volume), and the database starts empty.
+Update the IDs quoted in §6 and the inventory if the environment is rebuilt.
 
 ---
 
