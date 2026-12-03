@@ -246,6 +246,12 @@ git commit -F <message-file>
 git push origin warroom/inc-007-secrets-manager-eks-integration
 ```
 Expected: `no leaks found`; push `0a9f693..5b1d1dc`. Never push to `dev`.
+> **Correction (2026-12-03):** in this worktree that staged scan reports `scanned ~0 bytes`. The worktree's
+> `.git` is a pointer file to a path the container cannot see, so the "no leaks found" result is **vacuous**.
+> Scan the changed files directly instead:
+> `docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo/<file> --config /repo/.gitleaks.toml --redact --no-banner`.
+> Coverage for the earlier pushes comes from the §7.3 sweep (git history and docs) and CI's Secret Scan on
+> each push (only the 4 known findings).
 
 ## 6. Kubernetes: Argo CD, ESO, application
 Where: workstation · Identity: root through EKS access entry `root` (cluster admin; lab exception). Use the deployer-role entry once the MFA bootstrap is done.
