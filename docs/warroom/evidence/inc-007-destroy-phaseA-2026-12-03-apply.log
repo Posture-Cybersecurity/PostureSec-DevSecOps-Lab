@@ -1,0 +1,268 @@
+start 2026-12-03T13:01:28Z caller 955685857950 plan sha256 33d810f4de95ec0cd967bbd58050f3e8ceb4840646d1f2c666517db8eb70455c
+module.eks.aws_iam_role_policy_attachment.custom[0]: Destroying... [id=posturesec-eks-cluster-20261202182807230700000001-20261202182808793100000003]
+module.vpc.aws_route_table_association.private[2]: Destroying... [id=rtbassoc-0c93b052f0bb8d22a]
+aws_guardduty_detector_feature.this["EBS_MALWARE_PROTECTION"]: Destroying... [id=aa454bda5a6246a0a91c7073fad30ba6/EBS_MALWARE_PROTECTION]
+module.vpc.aws_default_security_group.this[0]: Destroying... [id=sg-006385651ec4f6585]
+module.vpc.aws_default_route_table.default[0]: Destroying... [id=rtb-0cfa3257c9cfbcd15]
+module.vpc.aws_route.private_nat_gateway[0]: Destroying... [id=r-rtb-051fb0d7b58dd87571080289494]
+module.vpc.aws_route_table_association.public[0]: Destroying... [id=rtbassoc-0aba048a5b12430e6]
+module.vpc.aws_route_table_association.private[1]: Destroying... [id=rtbassoc-0de3da2a3d5dee3f2]
+module.eks.module.kms.aws_kms_alias.this["cluster"]: Destroying... [id=alias/eks/posturesec-eks]
+module.vpc.aws_default_network_acl.this[0]: Destroying... [id=acl-05dad237b45f16ea8]
+module.vpc.aws_default_route_table.default[0]: Destruction complete after 0s
+module.vpc.aws_default_security_group.this[0]: Destruction complete after 0s
+aws_guardduty_detector_feature.this["EBS_MALWARE_PROTECTION"]: Destruction complete after 0s
+module.vpc.aws_default_network_acl.this[0]: Destruction complete after 0s
+module.vpc.aws_route_table_association.private[0]: Destroying... [id=rtbassoc-0eb31dd26ec3d292e]
+module.vpc.aws_route_table_association.public[1]: Destroying... [id=rtbassoc-0213f26a3b2ee7fa1]
+aws_eks_addon.ebs_csi: Destroying... [id=posturesec-eks:aws-ebs-csi-driver]
+module.vpc.aws_route_table_association.public[2]: Destroying... [id=rtbassoc-0c074908232ea8daf]
+module.eks.module.kms.aws_kms_alias.this["cluster"]: Destruction complete after 0s
+module.eks.aws_iam_role_policy_attachment.cluster_encryption[0]: Destroying... [id=posturesec-eks-cluster-20261202182807230700000001-2026120218283523570000000e]
+module.eks.aws_iam_role_policy_attachment.custom[0]: Destruction complete after 1s
+module.vpc.aws_route.public_internet_gateway[0]: Destroying... [id=r-rtb-0e50ba132f1f788471080289494]
+module.eks.aws_iam_role_policy_attachment.cluster_encryption[0]: Destruction complete after 1s
+aws_kms_key_policy.secrets: Destroying... [id=7c1c2d19-be4c-4551-ae1a-c51f05984f7a]
+module.vpc.aws_route_table_association.public[1]: Destruction complete after 1s
+module.eks.aws_eks_addon.this["kube-proxy"]: Destroying... [id=posturesec-eks:kube-proxy]
+module.vpc.aws_route_table_association.private[1]: Destruction complete after 1s
+module.vpc.aws_route_table_association.private[0]: Destruction complete after 1s
+aws_guardduty_detector_feature.this["LAMBDA_NETWORK_LOGS"]: Destroying... [id=aa454bda5a6246a0a91c7073fad30ba6/LAMBDA_NETWORK_LOGS]
+aws_guardduty_detector_feature.this["EKS_AUDIT_LOGS"]: Destroying... [id=aa454bda5a6246a0a91c7073fad30ba6/EKS_AUDIT_LOGS]
+aws_guardduty_detector_feature.this["EKS_AUDIT_LOGS"]: Destruction complete after 0s
+aws_guardduty_detector_feature.this["LAMBDA_NETWORK_LOGS"]: Destruction complete after 0s
+aws_kms_alias.secrets: Destroying... [id=alias/posture/dev/secrets]
+aws_guardduty_detector_feature.this["RDS_LOGIN_EVENTS"]: Destroying... [id=aa454bda5a6246a0a91c7073fad30ba6/RDS_LOGIN_EVENTS]
+aws_guardduty_detector_feature.this["RDS_LOGIN_EVENTS"]: Destruction complete after 0s
+aws_guardduty_detector_feature.this["RUNTIME_MONITORING"]: Destroying... [id=aa454bda5a6246a0a91c7073fad30ba6/RUNTIME_MONITORING]
+aws_guardduty_detector_feature.this["RUNTIME_MONITORING"]: Destruction complete after 0s
+module.eks.aws_eks_addon.this["coredns"]: Destroying... [id=posturesec-eks:coredns]
+module.vpc.aws_route_table_association.public[2]: Destruction complete after 1s
+module.vpc.aws_route_table_association.public[0]: Destruction complete after 1s
+aws_iam_role_policy.eso_reader: Destroying... [id=posturesec-eks-eso-reader:read-posture-dev-secrets]
+aws_kms_alias.ebs: Destroying... [id=alias/posture/dev/ebs]
+module.vpc.aws_route_table_association.private[2]: Destruction complete after 1s
+module.eks.aws_eks_addon.this["vpc-cni"]: Destroying... [id=posturesec-eks:vpc-cni]
+aws_iam_role_policy.eso_reader: Destruction complete after 0s
+aws_guardduty_detector_feature.this["S3_DATA_EVENTS"]: Destroying... [id=aa454bda5a6246a0a91c7073fad30ba6/S3_DATA_EVENTS]
+aws_guardduty_detector_feature.this["S3_DATA_EVENTS"]: Destruction complete after 0s
+module.eks.aws_iam_policy.custom[0]: Destroying... [id=arn:aws:iam::955685857950:policy/posturesec-eks-cluster-20261202182807231400000002]
+aws_kms_alias.secrets: Destruction complete after 0s
+module.eks.aws_iam_policy.cluster_encryption[0]: Destroying... [id=arn:aws:iam::955685857950:policy/posturesec-eks-cluster-ClusterEncryption2026120218283426510000000d]
+module.vpc.aws_route.private_nat_gateway[0]: Destruction complete after 1s
+aws_iam_role.eso_reader: Destroying... [id=posturesec-eks-eso-reader]
+aws_kms_alias.ebs: Destruction complete after 0s
+aws_secretsmanager_secret.runtime["database"]: Destroying... [id=arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/database-Y7mbzk]
+module.vpc.aws_route.public_internet_gateway[0]: Destruction complete after 1s
+aws_secretsmanager_secret.runtime["ghcr"]: Destroying... [id=arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/ghcr-Vd1Fwn]
+module.eks.aws_iam_policy.custom[0]: Destruction complete after 1s
+aws_guardduty_detector.this: Destroying... [id=aa454bda5a6246a0a91c7073fad30ba6]
+module.eks.aws_iam_policy.cluster_encryption[0]: Destruction complete after 1s
+module.vpc.aws_nat_gateway.this[0]: Destroying... [id=nat-0befa3552ddae3c49]
+aws_secretsmanager_secret.runtime["database"]: Destruction complete after 1s
+module.vpc.aws_route_table.private[0]: Destroying... [id=rtb-051fb0d7b58dd8757]
+aws_iam_role.eso_reader: Destruction complete after 1s
+module.vpc.aws_route_table.public[0]: Destroying... [id=rtb-0e50ba132f1f78847]
+aws_secretsmanager_secret.runtime["ghcr"]: Destruction complete after 0s
+module.eks.aws_eks_addon.this["kube-proxy"]: Destruction complete after 2s
+module.eks.aws_eks_addon.this["vpc-cni"]: Destruction complete after 2s
+aws_guardduty_detector.this: Destruction complete after 1s
+module.vpc.aws_route_table.private[0]: Destruction complete after 1s
+module.vpc.aws_route_table.public[0]: Destruction complete after 1s
+module.eks.aws_eks_addon.this["coredns"]: Destruction complete after 3s
+module.eks.module.eks_managed_node_group["default"].module.user_data.null_resource.validate_cluster_service_cidr: Destroying... [id=4920834571163418319]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005]
+module.eks.module.eks_managed_node_group["default"].module.user_data.null_resource.validate_cluster_service_cidr: Destruction complete after 0s
+aws_kms_key_policy.secrets: Destruction complete after 5s
+aws_kms_key.secrets: Destroying... [id=7c1c2d19-be4c-4551-ae1a-c51f05984f7a]
+aws_kms_key.secrets: Destruction complete after 1s
+aws_eks_addon.ebs_csi: Destruction complete after 9s
+aws_iam_role_policy_attachment.ebs_csi: Destroying... [id=posturesec-eks-ebs-csi-20261202185009428200000001]
+module.eks.aws_eks_access_policy_association.this["root_admin"]: Destroying... [id=posturesec-eks#arn:aws:iam::955685857950:root#arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy]
+module.eks.aws_eks_access_policy_association.this["deployer_admin"]: Destroying... [id=posturesec-eks#arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab#arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy]
+aws_iam_role_policy_attachment.ebs_csi: Destruction complete after 0s
+aws_iam_role.ebs_csi: Destroying... [id=posturesec-eks-ebs-csi]
+module.eks.aws_eks_access_policy_association.this["deployer_admin"]: Destruction complete after 0s
+module.eks.aws_eks_access_policy_association.this["root_admin"]: Destruction complete after 0s
+module.eks.aws_eks_access_entry.this["root"]: Destroying... [id=posturesec-eks:arn:aws:iam::955685857950:root]
+module.eks.aws_eks_access_entry.this["deployer"]: Destroying... [id=posturesec-eks:arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab]
+aws_iam_role.ebs_csi: Destruction complete after 1s
+module.eks.aws_iam_openid_connect_provider.oidc_provider[0]: Destroying... [id=arn:aws:iam::955685857950:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936]
+module.eks.aws_iam_openid_connect_provider.oidc_provider[0]: Destruction complete after 0s
+module.eks.aws_eks_access_entry.this["root"]: Destruction complete after 1s
+module.eks.aws_eks_access_entry.this["deployer"]: Destruction complete after 1s
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0befa3552ddae3c49, 10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 10s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0befa3552ddae3c49, 20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 20s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0befa3552ddae3c49, 30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 30s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0befa3552ddae3c49, 40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 40s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0befa3552ddae3c49, 50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 50s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Still destroying... [id=nat-0befa3552ddae3c49, 1m0s elapsed]
+module.vpc.aws_nat_gateway.this[0]: Destruction complete after 1m2s
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 1m0s elapsed]
+module.vpc.aws_eip.nat[0]: Destroying... [id=eipalloc-01155c8265405c1e8]
+module.vpc.aws_subnet.public[1]: Destroying... [id=subnet-0012979332b9cfd16]
+module.vpc.aws_subnet.public[2]: Destroying... [id=subnet-047ff4cffdfbf6ab8]
+module.vpc.aws_subnet.public[0]: Destroying... [id=subnet-0f1cceec2e275a803]
+module.vpc.aws_subnet.public[2]: Destruction complete after 1s
+module.vpc.aws_subnet.public[0]: Destruction complete after 1s
+module.vpc.aws_subnet.public[1]: Destruction complete after 1s
+module.vpc.aws_eip.nat[0]: Destruction complete after 1s
+module.vpc.aws_internet_gateway.this[0]: Destroying... [id=igw-0c86e7d5549523a9d]
+module.vpc.aws_internet_gateway.this[0]: Destruction complete after 1s
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 1m10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 1m20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 1m30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 1m40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 1m50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 2m0s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 2m10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 2m20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 2m30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 2m40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 2m50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 3m0s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 3m10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 3m20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 3m30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 3m40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 3m50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 4m0s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 4m10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 4m20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 4m30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 4m40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 4m50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 5m0s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 5m10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 5m20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 5m30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 5m40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 5m50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 6m0s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 6m10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 6m20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 6m30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 6m40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 6m50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 7m0s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 7m10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 7m20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 7m30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 7m40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 7m50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still destroying... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005, 8m0s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Destruction complete after 8m9s
+module.eks.module.eks_managed_node_group["default"].aws_launch_template.this[0]: Destroying... [id=lt-0bcaf4a2aa9153af1]
+module.eks.module.eks_managed_node_group["default"].aws_launch_template.this[0]: Destruction complete after 1s
+module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEC2ContainerRegistryReadOnly"]: Destroying... [id=posturesec-eks-ng-2026120218292940610000000f-20261202182930513500000010]
+module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEKS_CNI_Policy"]: Destroying... [id=posturesec-eks-ng-2026120218292940610000000f-20261202182930990800000012]
+module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEKSWorkerNodePolicy"]: Destroying... [id=posturesec-eks-ng-2026120218292940610000000f-20261202182930743700000011]
+module.eks.time_sleep.this[0]: Destroying... [id=2026-12-02T18:50:36Z]
+module.eks.time_sleep.this[0]: Destruction complete after 0s
+module.eks.aws_eks_cluster.this[0]: Destroying... [id=posturesec-eks]
+module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEKSWorkerNodePolicy"]: Destruction complete after 0s
+module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEKS_CNI_Policy"]: Destruction complete after 0s
+module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEC2ContainerRegistryReadOnly"]: Destruction complete after 0s
+module.eks.module.eks_managed_node_group["default"].aws_iam_role.this[0]: Destroying... [id=posturesec-eks-ng-2026120218292940610000000f]
+module.eks.module.eks_managed_node_group["default"].aws_iam_role.this[0]: Destruction complete after 1s
+aws_kms_key_policy.ebs: Destroying... [id=arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61]
+aws_kms_key_policy.ebs: Destruction complete after 6s
+aws_kms_key.ebs: Destroying... [id=bdc476a2-c613-4690-9dc6-4f876ddffb61]
+aws_kms_key.ebs: Destruction complete after 0s
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 1m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 1m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 1m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 1m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 1m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 1m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 2m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 2m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 2m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 2m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still destroying... [id=posturesec-eks, 2m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Destruction complete after 2m47s
+module.eks.aws_cloudwatch_log_group.this[0]: Destroying... [id=/aws/eks/posturesec-eks/cluster]
+module.eks.aws_security_group_rule.node["egress_all"]: Destroying... [id=sgrule-2042139222]
+module.eks.aws_iam_role_policy_attachment.this["AmazonEKSVPCResourceController"]: Destroying... [id=posturesec-eks-cluster-20261202182807230700000001-20261202182808808700000004]
+module.eks.aws_iam_role_policy_attachment.this["AmazonEKSClusterPolicy"]: Destroying... [id=posturesec-eks-cluster-20261202182807230700000001-20261202182809018900000005]
+module.eks.aws_security_group_rule.node["ingress_nodes_ephemeral"]: Destroying... [id=sgrule-2618525442]
+module.eks.aws_security_group_rule.node["ingress_cluster_4443_webhook"]: Destroying... [id=sgrule-3245220368]
+module.eks.aws_security_group_rule.node["ingress_cluster_9443_webhook"]: Destroying... [id=sgrule-2144422508]
+module.eks.aws_security_group_rule.cluster["ingress_nodes_443"]: Destroying... [id=sgrule-391091295]
+module.eks.aws_security_group_rule.node["ingress_cluster_8443_webhook"]: Destroying... [id=sgrule-460356007]
+module.eks.module.kms.aws_kms_key.this[0]: Destroying... [id=00fd8f5f-94db-4a1e-bb09-18b3ac712c3f]
+module.eks.aws_iam_role_policy_attachment.this["AmazonEKSVPCResourceController"]: Destruction complete after 0s
+module.eks.aws_security_group_rule.node["ingress_self_coredns_udp"]: Destroying... [id=sgrule-3359379741]
+module.eks.aws_iam_role_policy_attachment.this["AmazonEKSClusterPolicy"]: Destruction complete after 0s
+module.vpc.aws_subnet.private[2]: Destroying... [id=subnet-028cdb7b62b8df8e0]
+module.eks.module.kms.aws_kms_key.this[0]: Destruction complete after 1s
+module.eks.aws_cloudwatch_log_group.this[0]: Destruction complete after 1s
+module.eks.aws_security_group_rule.node["ingress_self_coredns_tcp"]: Destroying... [id=sgrule-1818473202]
+module.vpc.aws_subnet.private[0]: Destroying... [id=subnet-0f12e43df4358d700]
+module.eks.aws_security_group_rule.cluster["ingress_nodes_443"]: Destruction complete after 1s
+module.eks.aws_security_group_rule.node["ingress_cluster_kubelet"]: Destroying... [id=sgrule-1967649807]
+module.eks.aws_security_group_rule.node["ingress_nodes_ephemeral"]: Destruction complete after 1s
+module.vpc.aws_subnet.private[1]: Destroying... [id=subnet-02f687ae507aaa4c5]
+module.vpc.aws_subnet.private[2]: Destruction complete after 1s
+module.eks.aws_security_group_rule.node["ingress_cluster_443"]: Destroying... [id=sgrule-3862510003]
+module.vpc.aws_subnet.private[0]: Destruction complete after 1s
+module.eks.aws_security_group_rule.node["ingress_cluster_6443_webhook"]: Destroying... [id=sgrule-137119110]
+module.vpc.aws_subnet.private[1]: Destruction complete after 0s
+module.eks.aws_iam_role.this[0]: Destroying... [id=posturesec-eks-cluster-20261202182807230700000001]
+module.eks.aws_security_group_rule.node["ingress_cluster_4443_webhook"]: Destruction complete after 2s
+module.eks.aws_iam_role.this[0]: Destruction complete after 1s
+module.eks.aws_security_group_rule.node["ingress_cluster_8443_webhook"]: Destruction complete after 3s
+module.eks.aws_security_group_rule.node["ingress_cluster_9443_webhook"]: Destruction complete after 4s
+module.eks.aws_security_group_rule.node["egress_all"]: Destruction complete after 5s
+module.eks.aws_security_group_rule.node["ingress_self_coredns_udp"]: Destruction complete after 6s
+module.eks.aws_security_group_rule.node["ingress_self_coredns_tcp"]: Destruction complete after 6s
+module.eks.aws_security_group_rule.node["ingress_cluster_kubelet"]: Destruction complete after 7s
+module.eks.aws_security_group_rule.node["ingress_cluster_443"]: Destruction complete after 7s
+module.eks.aws_security_group_rule.node["ingress_cluster_6443_webhook"]: Destruction complete after 7s
+module.eks.aws_security_group.cluster[0]: Destroying... [id=sg-0a6b7a1d7064ef5d9]
+module.eks.aws_security_group.node[0]: Destroying... [id=sg-0a81a0c83c6d830fc]
+module.eks.aws_security_group.cluster[0]: Destruction complete after 2s
+module.eks.aws_security_group.node[0]: Destruction complete after 2s
+module.vpc.aws_vpc.this[0]: Destroying... [id=vpc-0338a2fa0b810d71d]
+module.vpc.aws_vpc.this[0]: Destruction complete after 1s
+
+Warning: Applied changes may be incomplete
+
+The plan was created with the -target option in effect, so some changes
+requested in the configuration may have been ignored and the output values
+may not be fully updated. Run the following command to verify that no other
+changes are pending:
+    terraform plan
+
+Note that the -target option is not suitable for routine use, and is provided
+only for exceptional situations such as recovering from errors or mistakes,
+or when Terraform specifically suggests to use it as part of an error
+message.
+
+Apply complete! Resources: 0 added, 0 changed, 83 destroyed.
+
+Outputs:
+
+cluster_certificate_authority = <sensitive>
+cluster_endpoint = "https://0BF99DD3C3420FB8410BE7A595450936.gr7.us-east-1.eks.amazonaws.com"
+cluster_name = "posturesec-eks"
+eso_reader_role_arn = "arn:aws:iam::955685857950:role/posturesec-eks-eso-reader"
+region = "us-east-1"
+runtime_secret_arns = {
+  "database" = "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/database-Y7mbzk"
+  "ghcr" = "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/ghcr-Vd1Fwn"
+}
+secrets_kms_key_arn = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a"
+vpc_id = "vpc-0338a2fa0b810d71d"
+apply exit 0
+end 2026-12-03T13:13:09Z

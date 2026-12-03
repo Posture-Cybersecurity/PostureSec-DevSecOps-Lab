@@ -1,309 +1,472 @@
 # ==============================================================
-# PostureSec - DevSecOps CI/CD Pipeline
+# PostureSec - DevSecOps CI/CD Pipeline  (INC-007 remediation)
 # ==============================================================
-# Triggers on every push and pull request.
-# Stages: Lint → SCA → Build → Image Scan → IaC Scan → Deploy Manifest Update
-# Demo: continue-on-error on all jobs/steps so scans can fail without blocking.
+# Two paths, one workflow:
+#
+#  A. VALIDATION — every pull request into `dev` and every branch push.
+#     All gates run INDEPENDENTLY (no gate hides another), each uploads its
+#     report even on failure, and `security-gates` is the single fail-closed
+#     verdict (it FAILS if any gate failed, was skipped or was cancelled).
+#     Nothing is published and the manifest is never touched on this path.
+#
+#       lint ───────────┐
+#       test ───────────┤
+#       dockerfile-lint ┤
+#       sca ────────────┼─► security-gates
+#       iac-scan ───────┤
+#       image-scan ─────┤   (build once + Trivy + SBOM)
+#       secret-scan ────┤
+#       pipeline-policy ┘   (this file may not regress: see tests/pipeline/)
+#
+#  B. DELIVERY — push to `dev` only (i.e. after a merge), and only after A passed
+#     on that same commit:
+#
+#       security-gates ─► build-push (immutable :<commit-sha>, verified digest)
+#                       ─► update-manifest (CI bot pins image@digest in Git)
+#
+#     The manifest can therefore never reference an image that was not built,
+#     scanned and published from a commit that is on `dev`.
+#
+# Required status check for branch protection on `dev`: "Security gates passed".
 # ==============================================================
 
 name: PostureSec DevSecOps Pipeline
 
 on:
-  push:
-    branches: ["*"]
   pull_request:
-    branches: ["*"]
+    branches: [dev]
+  push:
+    branches: ["**"] # validation on every branch; delivery jobs are dev-only (see `if:`)
 
-# Security: restrict default permissions to read-only
+# Least privilege by default; the two delivery jobs escalate individually.
 permissions:
   contents: read
 
+# One run per ref. Superseded PR / feature-branch runs are cancelled; `dev` runs
+# queue instead (never cancel a delivery half-way), so they finish in commit order.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/dev' }}
+
 env:
-  DOCKER_REGISTRY: ghcr.io
+  TRIVY_IMAGE: aquasec/trivy:0.76.2 # pinned scanner versions: results only change
+  CHECKOV_IMAGE: bridgecrew/checkov:3.3.29 # when we bump them, in a reviewable diff
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1
+  ACTIONLINT_IMAGE: rhysd/actionlint:1.7.7
 
 jobs:
-  # ==============================================================
-  # STAGE 1: Linting
-  # ==============================================================
+  # ---------- GATE: Lint ----------
   lint:
-    name: "Lint Code"
+    name: "Lint (${{ matrix.component }})"
     runs-on: ubuntu-latest
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
         component: [backend, frontend]
     steps:
-      - name: Checkout code
-        continue-on-error: true
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        continue-on-error: true
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: "20"
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: "${{ matrix.component }}/package-lock.json"
-
       - name: Install dependencies
-        continue-on-error: true
         working-directory: ${{ matrix.component }}
         run: npm ci
-
       - name: Run ESLint
-        continue-on-error: true
         working-directory: ${{ matrix.component }}
         run: npm run lint
 
-  # ==============================================================
-  # STAGE 2: Software Composition Analysis (SCA) — Dependency Audit
-  # ==============================================================
-  sca:
-    name: "Dependency Audit"
+  # ---------- GATE: Backend tests (against a throwaway Postgres) ----------
+  test:
+    name: "Test (backend)"
     runs-on: ubuntu-latest
-    continue-on-error: true
-    needs: lint
-    strategy:
-      fail-fast: false
-      matrix:
-        component: [backend, frontend]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_DB: ci
+          # Ephemeral, job-local database reachable only from this runner; trust
+          # auth avoids putting any password literal in the repository.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_USER: ci
+      DB_NAME: ci
     steps:
-      - name: Checkout code
-        continue-on-error: true
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        continue-on-error: true
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: "20"
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
           cache: "npm"
-          cache-dependency-path: "${{ matrix.component }}/package-lock.json"
-
+          cache-dependency-path: backend/package-lock.json
       - name: Install dependencies
-        continue-on-error: true
-        working-directory: ${{ matrix.component }}
+        working-directory: backend
         run: npm ci
+      - name: Run Jest
+        working-directory: backend
+        run: npm test
 
-      # npm audit for known vulnerabilities (fail on high/critical)
-      - name: npm audit
-        continue-on-error: true
-        working-directory: ${{ matrix.component }}
-        run: npm audit --audit-level=high || true
-        # `|| true` to not fail on moderate — adjust in prod
-
-  # ==============================================================
-  # STAGE 3: Build & Push Container Images
-  # ==============================================================
-  build:
-    name: "Build ${{ matrix.component }}"
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    needs: sca
-    permissions:
-      contents: read
-      packages: write # Needed to push to GHCR
-    strategy:
-      fail-fast: false
-      matrix:
-        component: [backend, frontend]
-    steps:
-      - name: Checkout code
-        continue-on-error: true
-        uses: actions/checkout@v4
-
-      # GHCR requires lowercase repository paths in image references
-      - name: Set GHCR image paths
-        continue-on-error: true
-        run: |
-          REPO=$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')
-          echo "GHCR_REPO=ghcr.io/${REPO}" >> $GITHUB_ENV
-          echo "BACKEND_IMAGE=ghcr.io/${REPO}/posturesec-backend" >> $GITHUB_ENV
-          echo "FRONTEND_IMAGE=ghcr.io/${REPO}/posturesec-frontend" >> $GITHUB_ENV
-
-      - name: Set up Docker Buildx
-        continue-on-error: true
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        continue-on-error: true
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract metadata (tags, labels)
-        continue-on-error: true
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.GHCR_REPO }}/posturesec-${{ matrix.component }}
-          tags: |
-            type=sha,prefix=
-            type=ref,event=branch
-            type=raw,value=latest,enable={{is_default_branch}}
-
-      - name: Build and push image
-        continue-on-error: true
-        uses: docker/build-push-action@v6
-        with:
-          context: ./${{ matrix.component }}
-          file: ./${{ matrix.component }}/Dockerfile
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          # Security: provenance and SBOM
-          provenance: true
-          sbom: true
-
-  # ==============================================================
-  # STAGE 4: Container Image Scanning (Trivy)
-  # ==============================================================
-  image-scan:
-    name: "Scan ${{ matrix.component }} Image"
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        component: [backend, frontend]
-    steps:
-      - name: Checkout code
-        continue-on-error: true
-        uses: actions/checkout@v4
-
-      - name: Build image for scanning
-        continue-on-error: true
-        run: |
-          docker build -t posturesec-${{ matrix.component }}:scan ./${{ matrix.component }}
-
-      - name: Run Trivy vulnerability scanner
-        continue-on-error: true
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: "posturesec-${{ matrix.component }}:scan"
-          format: "table"
-          exit-code: "1"
-          ignore-unfixed: true
-          vuln-type: "os,library"
-          severity: "CRITICAL,HIGH"
-          timeout: "10m"
-
-  # ==============================================================
-  # STAGE 5: IaC Security Scan (Checkov) — Terraform + K8s
-  # ==============================================================
-  iac-scan:
-    name: "IaC Security Scan"
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    needs: lint
-    steps:
-      - name: Checkout code
-        continue-on-error: true
-        uses: actions/checkout@v4
-
-      - name: Run Checkov on Terraform
-        continue-on-error: true
-        uses: bridgecrewio/checkov-action@v12
-        with:
-          directory: terraform/
-          framework: terraform
-          soft_fail: false
-          skip_check: CKV_AWS_39,CKV_AWS_58  # Public EKS endpoint (intentional for dev)
-          output_format: cli
-
-      - name: Run Checkov on Kubernetes manifests
-        continue-on-error: true
-        uses: bridgecrewio/checkov-action@v12
-        with:
-          directory: k8s/
-          framework: kubernetes
-          soft_fail: true  # Soft fail for K8s (some checks may not apply)
-          output_format: cli
-
-  # ==============================================================
-  # STAGE 6: Dockerfile Lint (Hadolint)
-  # ==============================================================
+  # ---------- GATE: Dockerfile lint ----------
   dockerfile-lint:
-    name: "Dockerfile Lint"
+    name: "Dockerfile Lint (${{ matrix.component }})"
     runs-on: ubuntu-latest
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
         component: [backend, frontend]
     steps:
-      - name: Checkout code
-        continue-on-error: true
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Run Hadolint
-        continue-on-error: true
-        uses: hadolint/hadolint-action@v3.1.0
+        uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf # v3.1.0
         with:
           dockerfile: ${{ matrix.component }}/Dockerfile
           failure-threshold: warning
 
-  # ==============================================================
-  # STAGE 7: Update K8s Manifest with New Image Tag
-  # Only runs on push to main (not on PRs)
-  # ==============================================================
-  update-manifest:
-    name: "Update K8s Manifest"
+  # ---------- GATE: SCA (blocks on high/critical) ----------
+  sca:
+    name: "Dependency Audit (${{ matrix.component }})"
     runs-on: ubuntu-latest
-    continue-on-error: true
-    if: github.event_name == 'push'
-    permissions:
-      contents: write # Needed to push manifest changes
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend, frontend]
     steps:
-      - name: Checkout code
-        continue-on-error: true
-        uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+      - name: npm audit (gate + report)
+        working-directory: ${{ matrix.component }}
+        run: |
+          set -o pipefail
+          npm audit --audit-level=high 2>&1 | tee ../npm-audit-${{ matrix.component }}.txt
+      - name: Upload SCA report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sca-report-${{ matrix.component }}
+          path: npm-audit-${{ matrix.component }}.txt
 
-      - name: Get short SHA
-        continue-on-error: true
-        id: sha
-        run: echo "short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+  # ---------- GATE: IaC scan ----------
+  iac-scan:
+    name: "IaC Security Scan"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Checkov on Terraform (gate)
+        run: |
+          set -o pipefail
+          # CKV_AWS_39/58: public EKS endpoint is an intentional, documented lab
+          # choice (kubectl from the lab host); see terraform/main.tf.
+          docker run --rm -v "$PWD/terraform:/tf" "$CHECKOV_IMAGE" \
+            -d /tf --framework terraform --skip-check CKV_AWS_39,CKV_AWS_58 \
+            --compact | tee checkov-terraform.txt
+      # NOT a gate: Kubernetes hardening findings are printed and uploaded for
+      # triage (tracked as deferred work in docs/warroom/INC-007-REMEDIATION.md).
+      # Excluded from `security-gates` on purpose and labelled as such.
+      - name: Checkov on Kubernetes manifests (report-only, not a gate)
+        if: always()
+        run: |
+          docker run --rm -v "$PWD/k8s:/k8s" "$CHECKOV_IMAGE" \
+            -d /k8s --framework kubernetes --compact --soft-fail | tee checkov-k8s.txt
+      - name: Upload IaC reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: iac-report
+          path: checkov-*.txt
 
-      - name: Set GHCR image paths
-        continue-on-error: true
+  # ---------- GATE: Image build + Trivy + SBOM (build once, scan what ships) ----------
+  image-scan:
+    name: "Build & Scan image (${{ matrix.component }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend, frontend]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      # GHA cache is ref-scoped: a PR's cache is only visible to that PR, so a
+      # PR can never seed the cache that the `dev` delivery build restores.
+      - name: Build image (load locally, populate cache)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: ./${{ matrix.component }}
+          file: ./${{ matrix.component }}/Dockerfile
+          load: true
+          tags: posturesec-${{ matrix.component }}:scan
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
+      - name: "Trivy scan (gate: CRITICAL/HIGH with a fix available)"
+        run: |
+          set -o pipefail
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            "$TRIVY_IMAGE" image \
+            --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 \
+            --format table "posturesec-${{ matrix.component }}:scan" | tee trivy-${{ matrix.component }}.txt
+      - name: Generate SBOM (CycloneDX)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out" \
+            "$TRIVY_IMAGE" image --format cyclonedx \
+            --output /out/sbom-${{ matrix.component }}.cdx.json "posturesec-${{ matrix.component }}:scan"
+          test -s sbom-${{ matrix.component }}.cdx.json
+      - name: Upload Trivy report + SBOM
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: image-report-${{ matrix.component }}
+          path: |
+            trivy-${{ matrix.component }}.txt
+            sbom-${{ matrix.component }}.cdx.json
+
+  # ---------- GATE: Secret scan ----------
+  secret-scan:
+    name: "Secret Scan"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Scans the ENTIRE history reachable from the commit under test (for a PR:
+      # the merge result, i.e. dev + the PR) — exactly what would be merged, not
+      # whatever unrelated branches happen to be fetched.
+      - name: Gitleaks (full reachable history)
+        run: |
+          docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" \
+            detect --source /repo --config /repo/.gitleaks.toml \
+            --log-opts="$GITHUB_SHA" --redact \
+            --report-format sarif --report-path /repo/gitleaks.sarif --exit-code 1 --no-banner
+      - name: Upload gitleaks report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gitleaks-report
+          path: gitleaks.sarif
+
+  # ---------- GATE: The pipeline itself (INC-007 regression guard) ----------
+  pipeline-policy:
+    name: "Pipeline policy"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: actionlint (workflow syntax + expressions)
+        run: docker run --rm -v "$PWD:/repo" -w /repo "$ACTIONLINT_IMAGE" -color
+      - name: Policy checks + self-test (seeded defects must be rejected)
+        run: |
+          pip install --quiet "pyyaml==6.0.2"
+          python3 tests/pipeline/check_pipeline_policy.py .github/workflows/ci-cd.yml
+          python3 tests/pipeline/check_pipeline_policy.py --self-test .github/workflows/ci-cd.yml
+
+  # ---------- Fail-closed verdict: the ONE required status check ----------
+  security-gates:
+    name: "Security gates passed"
+    runs-on: ubuntu-latest
+    # always(): a skipped required check counts as "passed" in branch protection,
+    # so this job must run and fail itself when anything upstream did not succeed.
+    if: ${{ always() }}
+    needs: [lint, test, dockerfile-lint, sca, iac-scan, image-scan, secret-scan, pipeline-policy]
+    steps:
+      - name: Every mandatory gate succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success") | .key] | join(", ")')
+          if [ -n "$bad" ]; then
+            echo "::error::Gates not successful: $bad"
+            exit 1
+          fi
+          echo "All mandatory gates passed."
+
+  # ---------- DELIVERY: publish immutable images (dev only) ----------
+  build-push:
+    name: "Build & Push (${{ matrix.component }})"
+    runs-on: ubuntu-latest
+    needs: security-gates
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' && needs.security-gates.result == 'success' }}
+    permissions:
+      contents: read
+      packages: write # push to GHCR
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend, frontend]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Set image reference (tag = full commit SHA, never a mutable tag)
         run: |
           REPO=$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')
-          echo "BACKEND_IMAGE=ghcr.io/${REPO}/posturesec-backend" >> $GITHUB_ENV
-          echo "FRONTEND_IMAGE=ghcr.io/${REPO}/posturesec-frontend" >> $GITHUB_ENV
-
-      - name: Update K8s manifest with new image tags
-        continue-on-error: true
+          echo "IMAGE=ghcr.io/${REPO}/posturesec-${{ matrix.component }}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push (from this commit's scanned cache)
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: ./${{ matrix.component }}
+          file: ./${{ matrix.component }}/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          provenance: true
+          sbom: true
+      - name: Verify the registry serves exactly the digest we built
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          IMAGE_TAG=${{ steps.sha.outputs.short }}
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no valid digest from build"; exit 1; }
+          remote=$(docker buildx imagetools inspect "${IMAGE}:${GITHUB_SHA}" --format '{{json .Manifest}}' | jq -r .digest)
+          [ "$remote" = "$DIGEST" ] || { echo "::error::registry digest $remote != built $DIGEST"; exit 1; }
+          echo "${IMAGE}:${GITHUB_SHA}@${DIGEST}" > ref-${{ matrix.component }}.txt
+          echo "Published ${IMAGE}:${GITHUB_SHA}@${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Hand the verified reference to the CI bot
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: image-ref-${{ matrix.component }}
+          path: ref-${{ matrix.component }}.txt
+          if-no-files-found: error
 
-          # Find the line number of the backend container image
-          # (the image: line right after `- name: backend`)
-          BACKEND_LINE=$(awk '/- name: backend/{found=1} found && /image:/{print NR; exit}' k8s/posturesec.yaml)
-          echo "Backend image at line: ${BACKEND_LINE}"
-          sed -i "${BACKEND_LINE}s|.*|          image: ${BACKEND_IMAGE}:${IMAGE_TAG}|" k8s/posturesec.yaml
-
-          # Find the line number of the frontend container image
-          # (the image: line right after `- name: frontend`)
-          FRONTEND_LINE=$(awk '/- name: frontend/{found=1} found && /image:/{print NR; exit}' k8s/posturesec.yaml)
-          echo "Frontend image at line: ${FRONTEND_LINE}"
-          sed -i "${FRONTEND_LINE}s|.*|          image: ${FRONTEND_IMAGE}:${IMAGE_TAG}|" k8s/posturesec.yaml
-
-          echo "✅ Updated images to tag: ${IMAGE_TAG}"
-          grep -n "image:" k8s/posturesec.yaml
-
-      - name: Commit and push manifest update
-        continue-on-error: true
+  # ---------- DELIVERY: CI bot pins the published images in Git (dev only) ----------
+  update-manifest:
+    name: "CI bot: update K8s manifest"
+    runs-on: ubuntu-latest
+    needs: build-push
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' && needs.build-push.result == 'success' }}
+    # Serialise every manifest write to dev, across runs; never cancel one mid-push.
+    concurrency:
+      group: gitops-manifest-dev
+      cancel-in-progress: false
+    permissions:
+      contents: write # commit the manifest bump to dev
+      packages: read # re-verify the published images
+    steps:
+      # The only checkout that keeps credentials: this job must push. It checks
+      # out the trusted commit that just passed every gate on dev — no PR code.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Confirm the commit is on dev
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/dev
+      - name: Fetch the verified image references
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: image-ref-*
+          merge-multiple: true
+      - name: Log in to GHCR (read)
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Re-verify each image exists in the registry, then pin it
         run: |
+          set -euo pipefail
+          REPO=$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')
+          for c in backend frontend; do
+            ref=$(cat "ref-${c}.txt")
+            expect="ghcr.io/${REPO}/posturesec-${c}:${GITHUB_SHA}@sha256:"
+            [[ "$ref" == "$expect"* ]] || { echo "::error::unexpected ref for $c: $ref"; exit 1; }
+            docker buildx imagetools inspect "$ref" >/dev/null   # fails if not published
+            line=$(awk -v n="- name: ${c}" 'index($0,n){f=1} f && /image:/{print NR; exit}' k8s/posturesec.yaml)
+            [ -n "$line" ] || { echo "::error::no image line for $c in k8s/posturesec.yaml"; exit 1; }
+            sed -i "${line}s|.*|          image: ${ref}|" k8s/posturesec.yaml
+            [ "$(grep -cF "image: ${ref}" k8s/posturesec.yaml)" = 1 ] || { echo "::error::manifest update for $c not applied"; exit 1; }
+          done
+          git diff -- k8s/posturesec.yaml
+      - name: Commit and push to dev (fails closed if dev moved)
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add k8s/posturesec.yaml
-          git diff --cached --quiet || git commit -m "ci: update k8s images to ${{ steps.sha.outputs.short }} [skip ci]"
-          git push
+          if git diff --cached --quiet; then
+            echo "Manifest already pins these images; nothing to commit."
+          else
+            git commit -m "ci: pin k8s images to ${GITHUB_SHA} [skip ci]"
+            # Plain fast-forward push: if dev advanced meanwhile, this is rejected
+            # and the job fails rather than overwriting newer state.
+            git push origin "HEAD:refs/heads/dev"
+          fi
+      - name: Verify dev now references the published images
+        run: |
+          set -euo pipefail
+          git fetch origin dev
+          for c in backend frontend; do
+            grep -qF "image: $(cat "ref-${c}.txt")" <(git show origin/dev:k8s/posturesec.yaml) \
+              || { echo "::error::origin/dev does not pin $c to the published digest"; exit 1; }
+          done
+          {
+            echo "## CI bot — GitOps hand-off"
+            echo "Source commit: \`${GITHUB_SHA}\` (on dev). Manifest commit: \`$(git rev-parse origin/dev)\`."
+            for c in backend frontend; do echo "- ${c}: \`$(cat "ref-${c}.txt")\`"; done
+            echo "Argo CD reconciles these digests from Git; CI holds no cluster credentials."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------- Feedback on the PR (no checkout: never runs PR code) ----------
+  pr-summary:
+    name: "PR security summary"
+    runs-on: ubuntu-latest
+    needs: [lint, test, dockerfile-lint, sca, iac-scan, image-scan, secret-scan, pipeline-policy, security-gates]
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post / update the gate summary comment
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        with:
+          script: |
+            const needs = JSON.parse(process.env.NEEDS);
+            const icon = r => r === 'success' ? '✅' : (r === 'skipped' ? '⏭️' : '❌');
+            const rows = Object.entries(needs)
+              .map(([k, v]) => `| \`${k}\` | ${icon(v.result)} ${v.result} |`).join('\n');
+            const body = [
+              '<!-- posturesec-security-gates -->',
+              '### 🛡️ PostureSec security gates',
+              '',
+              '| Gate | Result |',
+              '|---|---|',
+              rows,
+              '',
+              '_PRs never publish images or touch the manifest. Reports are in the run artifacts._',
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number });
+            const existing = comments.find(c => c.body && c.body.includes('posturesec-security-gates'));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }

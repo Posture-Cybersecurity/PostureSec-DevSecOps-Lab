@@ -4,37 +4,29 @@
 #
 # Apply order:
 #   1. kubectl apply -f k8s/namespace.yaml
-#   2. kubectl apply -f k8s/ghcr-secret.yaml   (see ghcr-secret.yaml.example)
+#   2. k8s/external-secrets.yaml (ESO materialises ghcr-secret + posturesec-db-secret
+#      from AWS Secrets Manager; the *.yaml.example files are the no-ESO fallback)
 #   3. kubectl apply -f k8s/posturesec.yaml
 # ==============================================================
 
-# ---- Database Secret ----
-# In production, use External Secrets Operator or Sealed Secrets.
-# This is base64 encoded for demo purposes.
-# echo -n 'posturesec_user' | base64 -> cG9zdHVyZXNlY191c2Vy
-# echo -n 'posturesec_pass_2026' | base64 -> cG9zdHVyZXNlY19wYXNzXzIwMjY=
-# echo -n 'posturesec_db' | base64 -> cG9zdHVyZXNlY19kYg==
+# ---- Database Secret (DSO-705: NOT committed) ----
+# posturesec-db-secret holds the PostgreSQL credentials. ESO creates it from
+# posture/dev/database (k8s/external-secrets.yaml); never hardcoded here. Fallback — see k8s/posturesec-db-secret.yaml.example, or:
+#   kubectl create secret generic posturesec-db-secret -n posturesec \
+#     --from-literal=POSTGRES_USER=posturesec_user \
+#     --from-literal=POSTGRES_PASSWORD='<strong-password>' \
+#     --from-literal=POSTGRES_DB=posturesec_db
+# The db StatefulSet (envFrom.secretRef) and backend (env.secretKeyRef) reference it by name.
 
-apiVersion: v1
-kind: Secret
-metadata:
-  name: posturesec-db-secret
-  namespace: posturesec
-  labels:
-    app.kubernetes.io/part-of: posturesec
-type: Opaque
-data:
-  POSTGRES_USER: cG9zdHVyZXNlY191c2Vy
-  POSTGRES_PASSWORD: cG9zdHVyZXNlY19wYXNzXzIwMjY=
-  POSTGRES_DB: cG9zdHVyZXNlY19kYg==
-
----
 # ---- EBS StorageClass (gp3) ----
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: posturesec-ebs-sc
-provisioner: ebs.csi.eks.amazonaws.com
+# The EKS managed addon `aws-ebs-csi-driver` registers itself as ebs.csi.aws.com.
+# (ebs.csi.eks.amazonaws.com is the EKS Auto Mode driver name, which this cluster
+# does not run — pointing here at that name leaves every PVC forever Pending.)
+provisioner: ebs.csi.aws.com
 parameters:
   type: gp3
   encrypted: "true"
@@ -198,7 +190,8 @@ spec:
               echo "DB is ready!"
       containers:
         - name: backend
-          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-backend:ab0403d
+          # INC-007 lab: tag of the last dev-published build (run 37035982167); CI's manifest bot replaces this line with a digest ref.
+          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-backend:73922b0
           imagePullPolicy: Always
           ports:
             - containerPort: 5000
@@ -308,7 +301,8 @@ spec:
           effect: "NoSchedule"
       containers:
         - name: frontend
-          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:ab0403d
+          # INC-007 lab: tag of the last dev-published build (run 37035982167); CI's manifest bot replaces this line with a digest ref.
+          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:73922b0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
