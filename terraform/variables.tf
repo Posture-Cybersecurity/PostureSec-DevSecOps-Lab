@@ -19,7 +19,7 @@ variable "cluster_name" {
 variable "cluster_version" {
   description = "Kubernetes version for EKS"
   type        = string
-  default     = "1.32"
+  default     = "1.35" # 1.32 is in paid extended support since 2026-03-23; 1.35 is standard until 2027-03-27
 }
 
 variable "vpc_cidr" {
