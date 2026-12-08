@@ -190,6 +190,7 @@ resource "aws_kms_alias" "logs" {
 
 # ---------------- CloudTrail ----------------
 resource "aws_s3_bucket" "trail" {
+  #checkov:skip=CKV_AWS_144:Owner-approved exception E-1 (2026-12-08) - single-region lab, no cross-region replica
   bucket = local.trail_bucket
 }
 
@@ -403,6 +404,8 @@ resource "aws_sns_topic_policy" "trail" {
 # ---- S3 server access logs for the trail bucket ----
 # Access-log targets only support SSE-S3 default encryption, not SSE-KMS.
 resource "aws_s3_bucket" "access_logs" {
+  #checkov:skip=CKV_AWS_144:Owner-approved exception E-1 (2026-12-08) - single-region lab, no cross-region replica
+  #checkov:skip=CKV_AWS_145:Owner-approved exception E-2 (2026-12-08) - AWS allows only SSE-S3 on server-access-log targets
   bucket = local.access_log_bucket
 }
 
@@ -506,6 +509,7 @@ resource "aws_s3_bucket_policy" "access_logs" {
 
 # ---------------- GuardDuty (us-east-1) ----------------
 resource "aws_guardduty_detector" "this" {
+  #checkov:skip=CKV2_AWS_3:Owner-approved exception E-4 (2026-12-08) - account is not in an AWS Organization; regional detector enabled
   enable                       = true
   finding_publishing_frequency = "SIX_HOURS"
 }

@@ -69,6 +69,7 @@ resource "aws_kms_alias" "secrets" {
 
 # ---- Secret containers (no aws_secretsmanager_secret_version on purpose) ----
 resource "aws_secretsmanager_secret" "runtime" {
+  #checkov:skip=CKV2_AWS_57:Owner-approved exception E-3 (2026-12-08) - GitHub has no PAT-minting API; DB rotation is a manual runbook step
   for_each = local.runtime_secrets
 
   name                    = "${local.secrets_prefix}/${each.key}"
