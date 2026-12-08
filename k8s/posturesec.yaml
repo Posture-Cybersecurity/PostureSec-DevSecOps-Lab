@@ -16,7 +16,8 @@
 #     --from-literal=POSTGRES_USER=posturesec_user \
 #     --from-literal=POSTGRES_PASSWORD='<strong-password>' \
 #     --from-literal=POSTGRES_DB=posturesec_db
-# The db StatefulSet (envFrom.secretRef) and backend (env.secretKeyRef) reference it by name.
+# Mounted as files, never as env vars: the db reads POSTGRES_*_FILE, the backend loads the
+# `backend.env` key as /app/.env (dotenv). Every pod: UID 10001, read-only root FS, seccomp RuntimeDefault.
 
 # ---- EBS StorageClass (gp3) ----
 apiVersion: storage.k8s.io/v1
@@ -79,23 +80,45 @@ spec:
     spec:
       # Security: don't automount service account token (DB doesn't need K8s API)
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch # a recursive chmod would break PGDATA's required 0700
+        seccompProfile:
+          type: RuntimeDefault
       tolerations:
         - key: "karpenter.sh/disrupted"
           operator: "Exists"
           effect: "NoSchedule"
       containers:
         - name: postgres
-          image: public.ecr.aws/docker/library/postgres:16-alpine
+          image: public.ecr.aws/docker/library/postgres@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf # 16-alpine
+          imagePullPolicy: Always
           ports:
             - containerPort: 5432
               protocol: TCP
-          envFrom:
-            - secretRef:
-                name: posturesec-db-secret
+          env:
+            # Subdirectory: the volume root holds lost+found, which initdb rejects.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: POSTGRES_USER_FILE
+              value: /etc/posturesec/db/POSTGRES_USER
+            - name: POSTGRES_PASSWORD_FILE
+              value: /etc/posturesec/db/POSTGRES_PASSWORD
+            - name: POSTGRES_DB_FILE
+              value: /etc/posturesec/db/POSTGRES_DB
           volumeMounts:
             - name: db-storage
               mountPath: /var/lib/postgresql/data
-              subPath: pgdata
+            - name: db-credentials
+              mountPath: /etc/posturesec/db
+              readOnly: true
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 250m
@@ -103,11 +126,19 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
-          # Security context
           securityContext:
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: false # Postgres needs write access
-            runAsNonRoot: false            # Postgres image runs initdb as root then drops
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          # Liveness waits for the first successful start: a kill during initdb leaves a broken PGDATA.
+          startupProbe:
+            exec:
+              command: ["pg_isready", "-U", "posturesec_user", "-d", "posturesec_db"]
+            periodSeconds: 5
+            failureThreshold: 60
           livenessProbe:
             exec:
               command: ["pg_isready", "-U", "posturesec_user", "-d", "posturesec_db"]
@@ -124,6 +155,21 @@ spec:
         - name: db-storage
           persistentVolumeClaim:
             claimName: posturesec-db-pvc
+        - name: db-credentials
+          secret:
+            secretName: posturesec-db-secret
+            defaultMode: 0400
+            items:
+              - { key: POSTGRES_USER, path: POSTGRES_USER }
+              - { key: POSTGRES_PASSWORD, path: POSTGRES_PASSWORD }
+              - { key: POSTGRES_DB, path: POSTGRES_DB }
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
 
 ---
 # ---- PostgreSQL Service (ClusterIP - internal only) ----
@@ -169,6 +215,13 @@ spec:
         app.kubernetes.io/component: backend
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       imagePullSecrets:
         - name: ghcr-secret
       tolerations:
@@ -177,7 +230,8 @@ spec:
           effect: "NoSchedule"
       initContainers:
         - name: wait-for-db
-          image: public.ecr.aws/docker/library/busybox:1.36
+          image: public.ecr.aws/docker/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662 # 1.36
+          imagePullPolicy: Always
           command:
             - sh
             - -c
@@ -188,10 +242,24 @@ spec:
                 sleep 3
               done
               echo "DB is ready!"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
       containers:
         - name: backend
           # INC-007 lab: tag of the last dev-published build (run 37035982167); CI's manifest bot replaces this line with a digest ref.
-          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-backend:73922b0
+          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-backend@sha256:af4b76fbdf90a77234cdc983083cd94b0ddf2968a6852776cb8871042723c251
           imagePullPolicy: Always
           ports:
             - containerPort: 5000
@@ -203,21 +271,12 @@ spec:
               value: "posturesec-db"
             - name: DB_PORT
               value: "5432"
-            - name: DB_USER
-              valueFrom:
-                secretKeyRef:
-                  name: posturesec-db-secret
-                  key: POSTGRES_USER
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: posturesec-db-secret
-                  key: POSTGRES_PASSWORD
-            - name: DB_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: posturesec-db-secret
-                  key: POSTGRES_DB
+          # DB_USER / DB_PASSWORD / DB_NAME: dotenv loads them from this file at start-up.
+          volumeMounts:
+            - name: backend-env
+              mountPath: /app/.env
+              subPath: backend.env
+              readOnly: true
           resources:
             requests:
               cpu: 100m
@@ -225,12 +284,10 @@ spec:
             limits:
               cpu: 300m
               memory: 256Mi
-          # Security context
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             runAsNonRoot: true
-            runAsUser: 1000
             capabilities:
               drop:
                 - ALL
@@ -248,6 +305,13 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
             timeoutSeconds: 3
+      volumes:
+        - name: backend-env
+          secret:
+            secretName: posturesec-db-secret
+            defaultMode: 0400
+            items:
+              - { key: backend.env, path: backend.env }
 
 ---
 # ---- Backend Service (ClusterIP - internal only) ----
@@ -293,6 +357,13 @@ spec:
         app.kubernetes.io/component: frontend
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       imagePullSecrets:
         - name: ghcr-secret
       tolerations:
@@ -302,7 +373,7 @@ spec:
       containers:
         - name: frontend
           # INC-007 lab: tag of the last dev-published build (run 37035982167); CI's manifest bot replaces this line with a digest ref.
-          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend:73922b0
+          image: ghcr.io/posture-cybersecurity/posturesec-devsecops-lab/posturesec-frontend@sha256:ff3e111a72758501e755e854ec93e454f8fc36fe3b2b0f66cfe9ff74be00d68a
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -316,12 +387,17 @@ spec:
               memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: false # Nginx needs write for cache/pid
+            readOnlyRootFilesystem: true
             runAsNonRoot: true
-            runAsUser: 101 # nginx user UID in alpine
             capabilities:
               drop:
                 - ALL
+          # nginx writes only its temp files and pid; everything else is read-only.
+          volumeMounts:
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-run
+              mountPath: /var/run
           livenessProbe:
             httpGet:
               path: /
@@ -334,6 +410,14 @@ spec:
               port: 8080
             initialDelaySeconds: 3
             periodSeconds: 5
+      volumes:
+        - name: nginx-cache
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: nginx-run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
 
 ---
 # ---- Frontend Service (NodePort - for access via port-forward or node IP) ----
@@ -401,4 +485,21 @@ spec:
       ports:
         - port: 5000
           protocol: TCP
-          
+
+---
+# ---- NetworkPolicy: Frontend accepts only its HTTP port ----
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: posturesec-frontend-allow-http-only
+  namespace: posturesec
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: posturesec-frontend
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - port: 8080
+          protocol: TCP
