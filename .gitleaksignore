@@ -1,0 +1,12 @@
+# Owner-approved gitleaks exceptions (2026-12-08). Exact fingerprints only: any NEW hit,
+# including the same value in another commit, file or line, still fails the secret-scan gate.
+# Register and rationale: docs/warroom/INC-007-REMEDIATION.md, "Secret-scan exceptions".
+#
+# S-1 False positive: a KMS key ID (not a secret) in the Phase A teardown evidence.
+97b9cb23f83c83860da059ada33e27bd59a04859:docs/warroom/evidence/inc-007-teardown-2026-12-03-record.txt:generic-api-key:68
+# S-2..S-5 Historical commits holding the old lab Postgres password. History is not rewritten.
+# No deployed system uses it; rotating the local default still on dev/main is an open owner action.
+b03545b2951ed257409f5ab9bee1f9befbe8ad58:docs/sprint-7-validation/SPRINT-7-SLIDES.md:generic-api-key:61
+01b103fc356b7fa32fa1d06ba8b5667532f18df6:k8s/posturesec.yaml:generic-api-key:32
+592eb66b0719eb717cfaefddf0c5a4cdc7a1d5df:k8s/jerney.yaml:kubernetes-secret-yaml:23
+592eb66b0719eb717cfaefddf0c5a4cdc7a1d5df:k8s/jerney.yaml:generic-api-key:32
