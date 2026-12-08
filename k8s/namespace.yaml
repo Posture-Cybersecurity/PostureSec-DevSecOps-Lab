@@ -9,3 +9,8 @@ metadata:
   name: posturesec
   labels:
     app.kubernetes.io/part-of: posturesec
+    # Every pod must meet the "restricted" Pod Security Standard (non-root, no privilege
+    # escalation, drop ALL, seccomp). Verified on kind and EKS 2026-12-08.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
