@@ -110,7 +110,8 @@
         "StringEquals": {
           "iam:PassedToService": [
             "eks.amazonaws.com",
-            "ec2.amazonaws.com"
+            "ec2.amazonaws.com",
+            "cloudtrail.amazonaws.com"
           ]
         }
       }
@@ -213,8 +214,16 @@
       "Action": "s3:*",
       "Resource": [
         "arn:aws:s3:::posturesec-cloudtrail-955685857950",
-        "arn:aws:s3:::posturesec-cloudtrail-955685857950/*"
+        "arn:aws:s3:::posturesec-cloudtrail-955685857950/*",
+        "arn:aws:s3:::posturesec-s3-access-logs-955685857950",
+        "arn:aws:s3:::posturesec-s3-access-logs-955685857950/*"
       ]
+    },
+    {
+      "Sid": "CloudTrailNotificationTopic",
+      "Effect": "Allow",
+      "Action": "sns:*",
+      "Resource": "arn:aws:sns:us-east-1:955685857950:posturesec-*"
     },
     {
       "Sid": "ServiceLinkedRolesForLabServices",

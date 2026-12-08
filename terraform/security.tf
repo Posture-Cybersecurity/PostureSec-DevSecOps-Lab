@@ -18,6 +18,10 @@ locals {
   trail_name   = "posturesec-${var.environment}-trail"
   trail_arn    = "arn:${local.partition}:cloudtrail:${var.aws_region}:${local.account_id}:trail/${local.trail_name}"
   trail_bucket = "posturesec-cloudtrail-${local.account_id}"
+  # Built as strings (not from resources) so the KMS key policy can name them without a cycle.
+  trail_log_group     = "/aws/cloudtrail/${local.trail_name}"
+  trail_log_group_arn = "arn:${local.partition}:logs:${var.aws_region}:${local.account_id}:log-group:${local.trail_log_group}"
+  access_log_bucket   = "posturesec-s3-access-logs-${local.account_id}"
   # Key ARNs built from the key POLICY resources so consumers wait for the policy.
   # aws_kms_key_policy.key_id reads back as the bare key id, and CloudWatch Logs
   # rejects a bare id ("KMS Key Id could not be found"), hence the full ARN.
@@ -118,7 +122,25 @@ data "aws_iam_policy_document" "logs_kms" {
     condition {
       test     = "ArnEquals"
       variable = "kms:EncryptionContext:aws:logs:arn"
-      values   = ["arn:${local.partition}:logs:${var.aws_region}:${local.account_id}:log-group:/aws/eks/${var.cluster_name}/cluster"]
+      values = [
+        "arn:${local.partition}:logs:${var.aws_region}:${local.account_id}:log-group:/aws/eks/${var.cluster_name}/cluster",
+        local.trail_log_group_arn,
+      ]
+    }
+  }
+  # CloudTrail publishes to the KMS-encrypted SNS topic below.
+  statement {
+    sid       = "CloudTrailSnsTopic"
+    actions   = ["kms:GenerateDataKey*", "kms:Decrypt"]
+    resources = [aws_kms_key.logs.arn]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudtrail.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceArn"
+      values   = [local.trail_arn]
     }
   }
   statement {
@@ -169,6 +191,20 @@ resource "aws_kms_alias" "logs" {
 # ---------------- CloudTrail ----------------
 resource "aws_s3_bucket" "trail" {
   bucket = local.trail_bucket
+}
+
+resource "aws_s3_bucket_logging" "trail" {
+  bucket        = aws_s3_bucket.trail.id
+  target_bucket = aws_s3_bucket.access_logs.id
+  target_prefix = "cloudtrail-bucket/"
+
+  depends_on = [aws_s3_bucket_policy.access_logs]
+}
+
+# Object-level events go to EventBridge (no consumer yet; rules can be added without touching the bucket).
+resource "aws_s3_bucket_notification" "trail" {
+  bucket      = aws_s3_bucket.trail.id
+  eventbridge = true
 }
 
 resource "aws_s3_bucket_public_access_block" "trail" {
@@ -283,8 +319,189 @@ resource "aws_cloudtrail" "this" {
   include_global_service_events = true
   enable_log_file_validation    = true
   kms_key_id                    = aws_kms_key.logs.arn
+  cloud_watch_logs_group_arn    = "${aws_cloudwatch_log_group.trail.arn}:*"
+  cloud_watch_logs_role_arn     = aws_iam_role.trail_logs.arn
+  sns_topic_name                = aws_sns_topic.trail.arn
 
-  depends_on = [aws_s3_bucket_policy.trail, aws_kms_key_policy.logs]
+  depends_on = [
+    aws_s3_bucket_policy.trail,
+    aws_kms_key_policy.logs,
+    aws_iam_role_policy.trail_logs,
+    aws_sns_topic_policy.trail,
+  ]
+}
+
+# ---- CloudTrail -> CloudWatch Logs ----
+resource "aws_cloudwatch_log_group" "trail" {
+  name              = local.trail_log_group
+  retention_in_days = 365
+  kms_key_id        = local.logs_kms_key_arn
+}
+
+data "aws_iam_policy_document" "trail_logs_trust" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudtrail.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceArn"
+      values   = [local.trail_arn]
+    }
+  }
+}
+
+resource "aws_iam_role" "trail_logs" {
+  name                 = "posturesec-${var.environment}-trail-logs"
+  assume_role_policy   = data.aws_iam_policy_document.trail_logs_trust.json
+  permissions_boundary = data.aws_iam_policy.workload_boundary.arn
+}
+
+data "aws_iam_policy_document" "trail_logs" {
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.trail.arn}:log-stream:*"]
+  }
+}
+
+resource "aws_iam_role_policy" "trail_logs" {
+  name   = "cloudtrail-to-cloudwatch-logs"
+  role   = aws_iam_role.trail_logs.id
+  policy = data.aws_iam_policy_document.trail_logs.json
+}
+
+# ---- CloudTrail -> SNS (log-file delivery notifications) ----
+resource "aws_sns_topic" "trail" {
+  name              = "posturesec-${var.environment}-trail"
+  kms_master_key_id = local.logs_kms_key_arn
+}
+
+data "aws_iam_policy_document" "trail_topic" {
+  statement {
+    sid       = "CloudTrailPublish"
+    actions   = ["sns:Publish"]
+    resources = [aws_sns_topic.trail.arn]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudtrail.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceArn"
+      values   = [local.trail_arn]
+    }
+  }
+}
+
+resource "aws_sns_topic_policy" "trail" {
+  arn    = aws_sns_topic.trail.arn
+  policy = data.aws_iam_policy_document.trail_topic.json
+}
+
+# ---- S3 server access logs for the trail bucket ----
+# Access-log targets only support SSE-S3 default encryption, not SSE-KMS.
+resource "aws_s3_bucket" "access_logs" {
+  bucket = local.access_log_bucket
+}
+
+resource "aws_s3_bucket_public_access_block" "access_logs" {
+  bucket                  = aws_s3_bucket.access_logs.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_ownership_controls" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+resource "aws_s3_bucket_versioning" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  rule {
+    id     = "retention"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = 365
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+
+resource "aws_s3_bucket_notification" "access_logs" {
+  bucket      = aws_s3_bucket.access_logs.id
+  eventbridge = true
+}
+
+data "aws_iam_policy_document" "access_logs" {
+  statement {
+    sid       = "S3ServerAccessLogsFromTrailBucket"
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.access_logs.arn}/cloudtrail-bucket/*"]
+    principals {
+      type        = "Service"
+      identifiers = ["logging.s3.amazonaws.com"]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values   = [aws_s3_bucket.trail.arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [local.account_id]
+    }
+  }
+  statement {
+    sid       = "DenyInsecureTransport"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.access_logs.arn, "${aws_s3_bucket.access_logs.arn}/*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  policy = data.aws_iam_policy_document.access_logs.json
+
+  depends_on = [aws_s3_bucket_public_access_block.access_logs]
 }
 
 # ---------------- GuardDuty (us-east-1) ----------------
