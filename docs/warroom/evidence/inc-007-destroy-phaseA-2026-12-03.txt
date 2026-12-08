@@ -1,0 +1,2371 @@
+module.eks.data.aws_caller_identity.current[0]: Reading...
+data.aws_iam_policy.workload_boundary: Reading...
+data.aws_partition.current: Reading...
+aws_guardduty_detector.this: Refreshing state... [id=aa454bda5a6246a0a91c7073fad30ba6]
+module.eks.module.kms.data.aws_caller_identity.current[0]: Reading...
+aws_kms_key.secrets: Refreshing state... [id=7c1c2d19-be4c-4551-ae1a-c51f05984f7a]
+module.vpc.aws_vpc.this[0]: Refreshing state... [id=vpc-0338a2fa0b810d71d]
+module.eks.module.kms.data.aws_partition.current[0]: Reading...
+data.aws_caller_identity.current: Reading...
+aws_kms_key.ebs: Refreshing state... [id=bdc476a2-c613-4690-9dc6-4f876ddffb61]
+module.eks.module.kms.data.aws_partition.current[0]: Read complete after 0s [id=aws]
+data.aws_partition.current: Read complete after 0s [id=aws]
+data.aws_iam_role.autoscaling_slr: Reading...
+data.aws_availability_zones.available: Reading...
+module.eks.data.aws_caller_identity.current[0]: Read complete after 0s [id=955685857950]
+module.eks.data.aws_partition.current[0]: Reading...
+module.eks.data.aws_partition.current[0]: Read complete after 0s [id=aws]
+module.eks.data.aws_iam_policy_document.assume_role_policy[0]: Reading...
+module.eks.data.aws_iam_policy_document.assume_role_policy[0]: Read complete after 0s [id=2830595799]
+aws_kms_key.logs: Refreshing state... [id=993a64cb-9a8c-441b-bd7c-15aa4009b989]
+module.eks.module.kms.data.aws_caller_identity.current[0]: Read complete after 0s [id=955685857950]
+module.eks.data.aws_iam_session_context.current[0]: Reading...
+module.eks.data.aws_iam_session_context.current[0]: Read complete after 0s [id=arn:aws:iam::955685857950:root]
+module.eks.data.aws_iam_policy_document.custom[0]: Reading...
+module.eks.data.aws_iam_policy_document.custom[0]: Read complete after 0s [id=513122117]
+module.eks.aws_iam_policy.custom[0]: Refreshing state... [id=arn:aws:iam::955685857950:policy/posturesec-eks-cluster-20261202182807231400000002]
+data.aws_caller_identity.current: Read complete after 0s [id=955685857950]
+data.aws_iam_role.autoscaling_slr: Read complete after 1s [id=AWSServiceRoleForAutoScaling]
+data.aws_availability_zones.available: Read complete after 1s [id=us-east-1]
+aws_kms_alias.secrets: Refreshing state... [id=alias/posture/dev/secrets]
+aws_secretsmanager_secret.runtime["ghcr"]: Refreshing state... [id=arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/ghcr-Vd1Fwn]
+aws_secretsmanager_secret.runtime["database"]: Refreshing state... [id=arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/database-Y7mbzk]
+data.aws_iam_policy_document.secrets_kms: Reading...
+data.aws_iam_policy_document.secrets_kms: Read complete after 0s [id=2397655947]
+aws_kms_key_policy.secrets: Refreshing state... [id=7c1c2d19-be4c-4551-ae1a-c51f05984f7a]
+aws_kms_alias.ebs: Refreshing state... [id=alias/posture/dev/ebs]
+data.aws_iam_policy_document.ebs_kms: Reading...
+data.aws_iam_policy_document.ebs_kms: Read complete after 0s [id=151501882]
+aws_kms_key_policy.ebs: Refreshing state... [id=arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61]
+data.aws_iam_policy_document.logs_kms: Reading...
+data.aws_iam_policy_document.logs_kms: Read complete after 0s [id=3573937052]
+aws_kms_key_policy.logs: Refreshing state... [id=arn:aws:kms:us-east-1:955685857950:key/993a64cb-9a8c-441b-bd7c-15aa4009b989]
+data.aws_iam_policy_document.eso_reader: Reading...
+data.aws_iam_policy_document.eso_reader: Read complete after 0s [id=3457832955]
+module.eks.aws_cloudwatch_log_group.this[0]: Refreshing state... [id=/aws/eks/posturesec-eks/cluster]
+module.vpc.aws_default_route_table.default[0]: Refreshing state... [id=rtb-0cfa3257c9cfbcd15]
+module.vpc.aws_default_security_group.this[0]: Refreshing state... [id=sg-006385651ec4f6585]
+module.vpc.aws_route_table.public[0]: Refreshing state... [id=rtb-0e50ba132f1f78847]
+module.vpc.aws_subnet.public[1]: Refreshing state... [id=subnet-0012979332b9cfd16]
+module.vpc.aws_subnet.public[0]: Refreshing state... [id=subnet-0f1cceec2e275a803]
+module.eks.aws_security_group.cluster[0]: Refreshing state... [id=sg-0a6b7a1d7064ef5d9]
+module.vpc.aws_subnet.public[2]: Refreshing state... [id=subnet-047ff4cffdfbf6ab8]
+module.vpc.aws_default_network_acl.this[0]: Refreshing state... [id=acl-05dad237b45f16ea8]
+module.vpc.aws_route_table.private[0]: Refreshing state... [id=rtb-051fb0d7b58dd8757]
+module.vpc.aws_subnet.private[1]: Refreshing state... [id=subnet-02f687ae507aaa4c5]
+module.vpc.aws_subnet.private[2]: Refreshing state... [id=subnet-028cdb7b62b8df8e0]
+module.eks.aws_security_group.node[0]: Refreshing state... [id=sg-0a81a0c83c6d830fc]
+module.vpc.aws_subnet.private[0]: Refreshing state... [id=subnet-0f12e43df4358d700]
+module.vpc.aws_internet_gateway.this[0]: Refreshing state... [id=igw-0c86e7d5549523a9d]
+module.vpc.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-0aba048a5b12430e6]
+module.vpc.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-0213f26a3b2ee7fa1]
+module.vpc.aws_route_table_association.public[2]: Refreshing state... [id=rtbassoc-0c074908232ea8daf]
+module.eks.aws_security_group_rule.node["ingress_cluster_9443_webhook"]: Refreshing state... [id=sgrule-2144422508]
+module.eks.aws_security_group_rule.node["ingress_nodes_ephemeral"]: Refreshing state... [id=sgrule-2618525442]
+module.eks.aws_security_group_rule.node["ingress_cluster_kubelet"]: Refreshing state... [id=sgrule-1967649807]
+module.eks.aws_security_group_rule.node["ingress_cluster_6443_webhook"]: Refreshing state... [id=sgrule-137119110]
+module.eks.aws_security_group_rule.node["ingress_self_coredns_udp"]: Refreshing state... [id=sgrule-3359379741]
+module.eks.aws_security_group_rule.node["ingress_cluster_4443_webhook"]: Refreshing state... [id=sgrule-3245220368]
+module.eks.aws_security_group_rule.node["ingress_self_coredns_tcp"]: Refreshing state... [id=sgrule-1818473202]
+module.eks.aws_security_group_rule.node["ingress_cluster_443"]: Refreshing state... [id=sgrule-3862510003]
+module.eks.aws_security_group_rule.node["ingress_cluster_8443_webhook"]: Refreshing state... [id=sgrule-460356007]
+module.eks.aws_security_group_rule.node["egress_all"]: Refreshing state... [id=sgrule-2042139222]
+module.eks.aws_security_group_rule.cluster["ingress_nodes_443"]: Refreshing state... [id=sgrule-391091295]
+module.vpc.aws_eip.nat[0]: Refreshing state... [id=eipalloc-01155c8265405c1e8]
+module.vpc.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-0de3da2a3d5dee3f2]
+module.vpc.aws_route.public_internet_gateway[0]: Refreshing state... [id=r-rtb-0e50ba132f1f788471080289494]
+module.vpc.aws_route_table_association.private[2]: Refreshing state... [id=rtbassoc-0c93b052f0bb8d22a]
+module.vpc.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-0eb31dd26ec3d292e]
+module.vpc.aws_nat_gateway.this[0]: Refreshing state... [id=nat-0befa3552ddae3c49]
+module.vpc.aws_route.private_nat_gateway[0]: Refreshing state... [id=r-rtb-051fb0d7b58dd87571080289494]
+data.aws_iam_policy.workload_boundary: Read complete after 6s [id=arn:aws:iam::955685857950:policy/posturesec-workload-boundary]
+module.eks.aws_iam_role.this[0]: Refreshing state... [id=posturesec-eks-cluster-20261202182807230700000001]
+module.eks.module.eks_managed_node_group["default"].data.aws_caller_identity.current: Reading...
+module.eks.module.eks_managed_node_group["default"].data.aws_partition.current: Reading...
+module.eks.module.eks_managed_node_group["default"].data.aws_partition.current: Read complete after 0s [id=aws]
+module.eks.module.eks_managed_node_group["default"].data.aws_iam_policy_document.assume_role_policy[0]: Reading...
+module.eks.module.eks_managed_node_group["default"].data.aws_iam_policy_document.assume_role_policy[0]: Read complete after 0s [id=2560088296]
+module.eks.module.eks_managed_node_group["default"].aws_iam_role.this[0]: Refreshing state... [id=posturesec-eks-ng-2026120218292940610000000f]
+module.eks.module.eks_managed_node_group["default"].data.aws_caller_identity.current: Read complete after 0s [id=955685857950]
+module.eks.aws_iam_role_policy_attachment.this["AmazonEKSClusterPolicy"]: Refreshing state... [id=posturesec-eks-cluster-20261202182807230700000001-20261202182809018900000005]
+module.eks.aws_iam_role_policy_attachment.this["AmazonEKSVPCResourceController"]: Refreshing state... [id=posturesec-eks-cluster-20261202182807230700000001-20261202182808808700000004]
+module.eks.module.kms.data.aws_iam_policy_document.this[0]: Reading...
+module.eks.aws_iam_role_policy_attachment.custom[0]: Refreshing state... [id=posturesec-eks-cluster-20261202182807230700000001-20261202182808793100000003]
+module.eks.module.kms.data.aws_iam_policy_document.this[0]: Read complete after 0s [id=4042539831]
+module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEKSWorkerNodePolicy"]: Refreshing state... [id=posturesec-eks-ng-2026120218292940610000000f-20261202182930743700000011]
+module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEKS_CNI_Policy"]: Refreshing state... [id=posturesec-eks-ng-2026120218292940610000000f-20261202182930990800000012]
+module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEC2ContainerRegistryReadOnly"]: Refreshing state... [id=posturesec-eks-ng-2026120218292940610000000f-20261202182930513500000010]
+module.eks.module.kms.aws_kms_key.this[0]: Refreshing state... [id=00fd8f5f-94db-4a1e-bb09-18b3ac712c3f]
+module.eks.aws_iam_policy.cluster_encryption[0]: Refreshing state... [id=arn:aws:iam::955685857950:policy/posturesec-eks-cluster-ClusterEncryption2026120218283426510000000d]
+module.eks.module.kms.aws_kms_alias.this["cluster"]: Refreshing state... [id=alias/eks/posturesec-eks]
+module.eks.aws_eks_cluster.this[0]: Refreshing state... [id=posturesec-eks]
+module.eks.aws_iam_role_policy_attachment.cluster_encryption[0]: Refreshing state... [id=posturesec-eks-cluster-20261202182807230700000001-2026120218283523570000000e]
+module.eks.aws_eks_access_entry.this["deployer"]: Refreshing state... [id=posturesec-eks:arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab]
+module.eks.data.aws_eks_addon_version.this["coredns"]: Reading...
+module.eks.aws_eks_access_entry.this["root"]: Refreshing state... [id=posturesec-eks:arn:aws:iam::955685857950:root]
+data.aws_eks_addon_version.ebs_csi: Reading...
+module.eks.time_sleep.this[0]: Refreshing state... [id=2026-12-02T18:50:36Z]
+module.eks.data.aws_eks_addon_version.this["vpc-cni"]: Reading...
+module.eks.data.aws_eks_addon_version.this["kube-proxy"]: Reading...
+module.eks.data.tls_certificate.this[0]: Reading...
+module.eks.module.eks_managed_node_group["default"].module.user_data.null_resource.validate_cluster_service_cidr: Refreshing state... [id=4920834571163418319]
+module.eks.module.eks_managed_node_group["default"].aws_launch_template.this[0]: Refreshing state... [id=lt-0bcaf4a2aa9153af1]
+module.eks.data.aws_eks_addon_version.this["coredns"]: Read complete after 0s [id=coredns]
+module.eks.data.aws_eks_addon_version.this["vpc-cni"]: Read complete after 0s [id=vpc-cni]
+data.aws_eks_addon_version.ebs_csi: Read complete after 0s [id=aws-ebs-csi-driver]
+module.eks.data.aws_eks_addon_version.this["kube-proxy"]: Read complete after 0s [id=kube-proxy]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Refreshing state... [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005]
+module.eks.aws_eks_access_policy_association.this["deployer_admin"]: Refreshing state... [id=posturesec-eks#arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab#arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy]
+module.eks.aws_eks_access_policy_association.this["root_admin"]: Refreshing state... [id=posturesec-eks#arn:aws:iam::955685857950:root#arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy]
+module.eks.data.tls_certificate.this[0]: Read complete after 0s [id=b1b539daa206035ae3c3e28288b0681fa1b462f3]
+module.eks.aws_iam_openid_connect_provider.oidc_provider[0]: Refreshing state... [id=arn:aws:iam::955685857950:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936]
+module.eks.aws_eks_addon.this["kube-proxy"]: Refreshing state... [id=posturesec-eks:kube-proxy]
+module.eks.aws_eks_addon.this["coredns"]: Refreshing state... [id=posturesec-eks:coredns]
+module.eks.aws_eks_addon.this["vpc-cni"]: Refreshing state... [id=posturesec-eks:vpc-cni]
+data.aws_iam_policy_document.eso_reader_assume: Reading...
+data.aws_iam_policy_document.ebs_csi_assume: Reading...
+data.aws_iam_policy_document.eso_reader_assume: Read complete after 0s [id=1997709405]
+data.aws_iam_policy_document.ebs_csi_assume: Read complete after 0s [id=3933784193]
+aws_iam_role.ebs_csi: Refreshing state... [id=posturesec-eks-ebs-csi]
+aws_iam_role.eso_reader: Refreshing state... [id=posturesec-eks-eso-reader]
+aws_iam_role_policy_attachment.ebs_csi: Refreshing state... [id=posturesec-eks-ebs-csi-20261202185009428200000001]
+aws_iam_role_policy.eso_reader: Refreshing state... [id=posturesec-eks-eso-reader:read-posture-dev-secrets]
+aws_eks_addon.ebs_csi: Refreshing state... [id=posturesec-eks:aws-ebs-csi-driver]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # aws_eks_addon.ebs_csi will be destroyed
+  - resource "aws_eks_addon" "ebs_csi" {
+      - addon_name                  = "aws-ebs-csi-driver" -> null
+      - addon_version               = "v1.69.0-eksbuild.1" -> null
+      - arn                         = "arn:aws:eks:us-east-1:955685857950:addon/posturesec-eks/aws-ebs-csi-driver/5ad11c0b-e01f-2aac-3512-a099e6f3303e" -> null
+      - cluster_name                = "posturesec-eks" -> null
+      - created_at                  = "2026-12-02T18:50:10Z" -> null
+      - id                          = "posturesec-eks:aws-ebs-csi-driver" -> null
+      - modified_at                 = "2026-12-02T18:57:53Z" -> null
+      - resolve_conflicts_on_create = "OVERWRITE" -> null
+      - resolve_conflicts_on_update = "PRESERVE" -> null
+      - service_account_role_arn    = "arn:aws:iam::955685857950:role/posturesec-eks-ebs-csi" -> null
+      - tags                        = {} -> null
+      - tags_all                    = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_guardduty_detector.this will be destroyed
+  - resource "aws_guardduty_detector" "this" {
+      - account_id                   = "955685857950" -> null
+      - arn                          = "arn:aws:guardduty:us-east-1:955685857950:detector/aa454bda5a6246a0a91c7073fad30ba6" -> null
+      - enable                       = true -> null
+      - finding_publishing_frequency = "SIX_HOURS" -> null
+      - id                           = "aa454bda5a6246a0a91c7073fad30ba6" -> null
+      - tags                         = {} -> null
+      - tags_all                     = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+
+      - datasources {
+          - kubernetes {
+              - audit_logs {
+                  - enable = true -> null
+                }
+            }
+          - malware_protection {
+              - scan_ec2_instance_with_findings {
+                  - ebs_volumes {
+                      - enable = false -> null
+                    }
+                }
+            }
+          - s3_logs {
+              - enable = true -> null
+            }
+        }
+    }
+
+  # aws_guardduty_detector_feature.this["EBS_MALWARE_PROTECTION"] will be destroyed
+  - resource "aws_guardduty_detector_feature" "this" {
+      - detector_id = "aa454bda5a6246a0a91c7073fad30ba6" -> null
+      - id          = "aa454bda5a6246a0a91c7073fad30ba6/EBS_MALWARE_PROTECTION" -> null
+      - name        = "EBS_MALWARE_PROTECTION" -> null
+      - status      = "DISABLED" -> null
+    }
+
+  # aws_guardduty_detector_feature.this["EKS_AUDIT_LOGS"] will be destroyed
+  - resource "aws_guardduty_detector_feature" "this" {
+      - detector_id = "aa454bda5a6246a0a91c7073fad30ba6" -> null
+      - id          = "aa454bda5a6246a0a91c7073fad30ba6/EKS_AUDIT_LOGS" -> null
+      - name        = "EKS_AUDIT_LOGS" -> null
+      - status      = "ENABLED" -> null
+    }
+
+  # aws_guardduty_detector_feature.this["LAMBDA_NETWORK_LOGS"] will be destroyed
+  - resource "aws_guardduty_detector_feature" "this" {
+      - detector_id = "aa454bda5a6246a0a91c7073fad30ba6" -> null
+      - id          = "aa454bda5a6246a0a91c7073fad30ba6/LAMBDA_NETWORK_LOGS" -> null
+      - name        = "LAMBDA_NETWORK_LOGS" -> null
+      - status      = "DISABLED" -> null
+    }
+
+  # aws_guardduty_detector_feature.this["RDS_LOGIN_EVENTS"] will be destroyed
+  - resource "aws_guardduty_detector_feature" "this" {
+      - detector_id = "aa454bda5a6246a0a91c7073fad30ba6" -> null
+      - id          = "aa454bda5a6246a0a91c7073fad30ba6/RDS_LOGIN_EVENTS" -> null
+      - name        = "RDS_LOGIN_EVENTS" -> null
+      - status      = "DISABLED" -> null
+
+      - additional_configuration {
+          - name   = "RDS_DATA_RISK" -> null
+          - status = "DISABLED" -> null
+        }
+    }
+
+  # aws_guardduty_detector_feature.this["RUNTIME_MONITORING"] will be destroyed
+  - resource "aws_guardduty_detector_feature" "this" {
+      - detector_id = "aa454bda5a6246a0a91c7073fad30ba6" -> null
+      - id          = "aa454bda5a6246a0a91c7073fad30ba6/RUNTIME_MONITORING" -> null
+      - name        = "RUNTIME_MONITORING" -> null
+      - status      = "DISABLED" -> null
+
+      - additional_configuration {
+          - name   = "EKS_ADDON_MANAGEMENT" -> null
+          - status = "DISABLED" -> null
+        }
+      - additional_configuration {
+          - name   = "ECS_FARGATE_AGENT_MANAGEMENT" -> null
+          - status = "DISABLED" -> null
+        }
+      - additional_configuration {
+          - name   = "EC2_AGENT_MANAGEMENT" -> null
+          - status = "DISABLED" -> null
+        }
+    }
+
+  # aws_guardduty_detector_feature.this["S3_DATA_EVENTS"] will be destroyed
+  - resource "aws_guardduty_detector_feature" "this" {
+      - detector_id = "aa454bda5a6246a0a91c7073fad30ba6" -> null
+      - id          = "aa454bda5a6246a0a91c7073fad30ba6/S3_DATA_EVENTS" -> null
+      - name        = "S3_DATA_EVENTS" -> null
+      - status      = "ENABLED" -> null
+    }
+
+  # aws_iam_role.ebs_csi will be destroyed
+  - resource "aws_iam_role" "ebs_csi" {
+      - arn                   = "arn:aws:iam::955685857950:role/posturesec-eks-ebs-csi" -> null
+      - assume_role_policy    = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "sts:AssumeRoleWithWebIdentity"
+                      - Condition = {
+                          - StringEquals = {
+                              - "oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936:aud" = "sts.amazonaws.com"
+                              - "oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936:sub" = "system:serviceaccount:kube-system:ebs-csi-controller-sa"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - Federated = "arn:aws:iam::955685857950:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936"
+                        }
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - create_date           = "2026-12-02T18:50:09Z" -> null
+      - description           = "IRSA role for the EBS CSI driver in posturesec-eks" -> null
+      - force_detach_policies = false -> null
+      - id                    = "posturesec-eks-ebs-csi" -> null
+      - managed_policy_arns   = [
+          - "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy",
+        ] -> null
+      - max_session_duration  = 3600 -> null
+      - name                  = "posturesec-eks-ebs-csi" -> null
+      - path                  = "/" -> null
+      - permissions_boundary  = "arn:aws:iam::955685857950:policy/posturesec-workload-boundary" -> null
+      - tags                  = {} -> null
+      - tags_all              = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+      - unique_id             = "AROA55A2Q5KPELGIBA5NL" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_iam_role.eso_reader will be destroyed
+  - resource "aws_iam_role" "eso_reader" {
+      - arn                   = "arn:aws:iam::955685857950:role/posturesec-eks-eso-reader" -> null
+      - assume_role_policy    = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "sts:AssumeRoleWithWebIdentity"
+                      - Condition = {
+                          - StringEquals = {
+                              - "oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936:aud" = "sts.amazonaws.com"
+                              - "oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936:sub" = "system:serviceaccount:posturesec:posturesec-secrets-reader"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - Federated = "arn:aws:iam::955685857950:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936"
+                        }
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - create_date           = "2026-12-02T18:50:08Z" -> null
+      - description           = "IRSA role: ESO reads posture/dev/* for namespace posturesec" -> null
+      - force_detach_policies = false -> null
+      - id                    = "posturesec-eks-eso-reader" -> null
+      - managed_policy_arns   = [] -> null
+      - max_session_duration  = 3600 -> null
+      - name                  = "posturesec-eks-eso-reader" -> null
+      - path                  = "/" -> null
+      - permissions_boundary  = "arn:aws:iam::955685857950:policy/posturesec-workload-boundary" -> null
+      - tags                  = {} -> null
+      - tags_all              = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+      - unique_id             = "AROA55A2Q5KPFVTDQS7EH" -> null
+        # (1 unchanged attribute hidden)
+
+      - inline_policy {
+          - name   = "read-posture-dev-secrets" -> null
+          - policy = jsonencode(
+                {
+                  - Statement = [
+                      - {
+                          - Action   = [
+                              - "secretsmanager:GetSecretValue",
+                              - "secretsmanager:DescribeSecret",
+                            ]
+                          - Effect   = "Allow"
+                          - Resource = [
+                              - "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/ghcr-Vd1Fwn",
+                              - "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/database-Y7mbzk",
+                            ]
+                          - Sid      = "ReadRuntimeSecrets"
+                        },
+                      - {
+                          - Action    = "kms:Decrypt"
+                          - Condition = {
+                              - StringEquals = {
+                                  - "kms:ViaService" = "secretsmanager.us-east-1.amazonaws.com"
+                                }
+                            }
+                          - Effect    = "Allow"
+                          - Resource  = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a"
+                          - Sid       = "DecryptViaSecretsManager"
+                        },
+                    ]
+                  - Version   = "2012-10-17"
+                }
+            ) -> null
+        }
+    }
+
+  # aws_iam_role_policy.eso_reader will be destroyed
+  - resource "aws_iam_role_policy" "eso_reader" {
+      - id          = "posturesec-eks-eso-reader:read-posture-dev-secrets" -> null
+      - name        = "read-posture-dev-secrets" -> null
+      - policy      = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action   = [
+                          - "secretsmanager:GetSecretValue",
+                          - "secretsmanager:DescribeSecret",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = [
+                          - "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/ghcr-Vd1Fwn",
+                          - "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/database-Y7mbzk",
+                        ]
+                      - Sid      = "ReadRuntimeSecrets"
+                    },
+                  - {
+                      - Action    = "kms:Decrypt"
+                      - Condition = {
+                          - StringEquals = {
+                              - "kms:ViaService" = "secretsmanager.us-east-1.amazonaws.com"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Resource  = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a"
+                      - Sid       = "DecryptViaSecretsManager"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - role        = "posturesec-eks-eso-reader" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_iam_role_policy_attachment.ebs_csi will be destroyed
+  - resource "aws_iam_role_policy_attachment" "ebs_csi" {
+      - id         = "posturesec-eks-ebs-csi-20261202185009428200000001" -> null
+      - policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy" -> null
+      - role       = "posturesec-eks-ebs-csi" -> null
+    }
+
+  # aws_kms_alias.ebs will be destroyed
+  - resource "aws_kms_alias" "ebs" {
+      - arn            = "arn:aws:kms:us-east-1:955685857950:alias/posture/dev/ebs" -> null
+      - id             = "alias/posture/dev/ebs" -> null
+      - name           = "alias/posture/dev/ebs" -> null
+      - target_key_arn = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61" -> null
+      - target_key_id  = "bdc476a2-c613-4690-9dc6-4f876ddffb61" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_kms_alias.secrets will be destroyed
+  - resource "aws_kms_alias" "secrets" {
+      - arn            = "arn:aws:kms:us-east-1:955685857950:alias/posture/dev/secrets" -> null
+      - id             = "alias/posture/dev/secrets" -> null
+      - name           = "alias/posture/dev/secrets" -> null
+      - target_key_arn = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a" -> null
+      - target_key_id  = "7c1c2d19-be4c-4551-ae1a-c51f05984f7a" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_kms_key.ebs will be destroyed
+  - resource "aws_kms_key" "ebs" {
+      - arn                                = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61" -> null
+      - bypass_policy_lockout_safety_check = false -> null
+      - customer_master_key_spec           = "SYMMETRIC_DEFAULT" -> null
+      - deletion_window_in_days            = 30 -> null
+      - description                        = "PostureSec dev EKS worker EBS volumes" -> null
+      - enable_key_rotation                = true -> null
+      - id                                 = "bdc476a2-c613-4690-9dc6-4f876ddffb61" -> null
+      - is_enabled                         = true -> null
+      - key_id                             = "bdc476a2-c613-4690-9dc6-4f876ddffb61" -> null
+      - key_usage                          = "ENCRYPT_DECRYPT" -> null
+      - multi_region                       = false -> null
+      - policy                             = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "kms:*"
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:root"
+                        }
+                      - Resource  = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61"
+                      - Sid       = "AccountAdministration"
+                    },
+                  - {
+                      - Action    = [
+                          - "kms:ReEncrypt*",
+                          - "kms:GenerateDataKey*",
+                          - "kms:Encrypt",
+                          - "kms:DescribeKey",
+                          - "kms:Decrypt",
+                        ]
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:role/aws-service-role/autoscaling.amazonaws.com/AWSServiceRoleForAutoScaling"
+                        }
+                      - Resource  = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61"
+                      - Sid       = "AutoScalingUseKey"
+                    },
+                  - {
+                      - Action    = "kms:CreateGrant"
+                      - Condition = {
+                          - Bool = {
+                              - "kms:GrantIsForAWSResource" = "true"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:role/aws-service-role/autoscaling.amazonaws.com/AWSServiceRoleForAutoScaling"
+                        }
+                      - Resource  = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61"
+                      - Sid       = "AutoScalingGrantsForAwsResources"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - rotation_period_in_days            = 365 -> null
+      - tags                               = {} -> null
+      - tags_all                           = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_kms_key.secrets will be destroyed
+  - resource "aws_kms_key" "secrets" {
+      - arn                                = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a" -> null
+      - bypass_policy_lockout_safety_check = false -> null
+      - customer_master_key_spec           = "SYMMETRIC_DEFAULT" -> null
+      - deletion_window_in_days            = 30 -> null
+      - description                        = "PostureSec dev runtime secrets (Secrets Manager)" -> null
+      - enable_key_rotation                = true -> null
+      - id                                 = "7c1c2d19-be4c-4551-ae1a-c51f05984f7a" -> null
+      - is_enabled                         = true -> null
+      - key_id                             = "7c1c2d19-be4c-4551-ae1a-c51f05984f7a" -> null
+      - key_usage                          = "ENCRYPT_DECRYPT" -> null
+      - multi_region                       = false -> null
+      - policy                             = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "kms:*"
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:root"
+                        }
+                      - Resource  = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a"
+                      - Sid       = "AccountAdministration"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - rotation_period_in_days            = 365 -> null
+      - tags                               = {} -> null
+      - tags_all                           = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_kms_key_policy.ebs will be destroyed
+  - resource "aws_kms_key_policy" "ebs" {
+      - bypass_policy_lockout_safety_check = false -> null
+      - id                                 = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61" -> null
+      - key_id                             = "bdc476a2-c613-4690-9dc6-4f876ddffb61" -> null
+      - policy                             = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "kms:*"
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:root"
+                        }
+                      - Resource  = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61"
+                      - Sid       = "AccountAdministration"
+                    },
+                  - {
+                      - Action    = [
+                          - "kms:ReEncrypt*",
+                          - "kms:GenerateDataKey*",
+                          - "kms:Encrypt",
+                          - "kms:DescribeKey",
+                          - "kms:Decrypt",
+                        ]
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:role/aws-service-role/autoscaling.amazonaws.com/AWSServiceRoleForAutoScaling"
+                        }
+                      - Resource  = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61"
+                      - Sid       = "AutoScalingUseKey"
+                    },
+                  - {
+                      - Action    = "kms:CreateGrant"
+                      - Condition = {
+                          - Bool = {
+                              - "kms:GrantIsForAWSResource" = "true"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:role/aws-service-role/autoscaling.amazonaws.com/AWSServiceRoleForAutoScaling"
+                        }
+                      - Resource  = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61"
+                      - Sid       = "AutoScalingGrantsForAwsResources"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+    }
+
+  # aws_kms_key_policy.secrets will be destroyed
+  - resource "aws_kms_key_policy" "secrets" {
+      - bypass_policy_lockout_safety_check = false -> null
+      - id                                 = "7c1c2d19-be4c-4551-ae1a-c51f05984f7a" -> null
+      - key_id                             = "7c1c2d19-be4c-4551-ae1a-c51f05984f7a" -> null
+      - policy                             = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "kms:*"
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:root"
+                        }
+                      - Resource  = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a"
+                      - Sid       = "AccountAdministration"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+    }
+
+  # aws_secretsmanager_secret.runtime["database"] will be destroyed
+  - resource "aws_secretsmanager_secret" "runtime" {
+      - arn                            = "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/database-Y7mbzk" -> null
+      - description                    = "PostgreSQL credentials for the posturesec backend/db (keys: POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB)" -> null
+      - force_overwrite_replica_secret = false -> null
+      - id                             = "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/database-Y7mbzk" -> null
+      - kms_key_id                     = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a" -> null
+      - name                           = "posture/dev/database" -> null
+      - recovery_window_in_days        = 7 -> null
+      - tags                           = {} -> null
+      - tags_all                       = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_secretsmanager_secret.runtime["ghcr"] will be destroyed
+  - resource "aws_secretsmanager_secret" "runtime" {
+      - arn                            = "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/ghcr-Vd1Fwn" -> null
+      - description                    = "GHCR image-PULL credential, read:packages only (keys: username, token). Never the CI publish token." -> null
+      - force_overwrite_replica_secret = false -> null
+      - id                             = "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/ghcr-Vd1Fwn" -> null
+      - kms_key_id                     = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a" -> null
+      - name                           = "posture/dev/ghcr" -> null
+      - recovery_window_in_days        = 7 -> null
+      - tags                           = {} -> null
+      - tags_all                       = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # module.eks.aws_cloudwatch_log_group.this[0] will be destroyed
+  - resource "aws_cloudwatch_log_group" "this" {
+      - arn               = "arn:aws:logs:us-east-1:955685857950:log-group:/aws/eks/posturesec-eks/cluster" -> null
+      - id                = "/aws/eks/posturesec-eks/cluster" -> null
+      - kms_key_id        = "arn:aws:kms:us-east-1:955685857950:key/993a64cb-9a8c-441b-bd7c-15aa4009b989" -> null
+      - log_group_class   = "STANDARD" -> null
+      - name              = "/aws/eks/posturesec-eks/cluster" -> null
+      - retention_in_days = 90 -> null
+      - skip_destroy      = false -> null
+      - tags              = {
+          - "Name" = "/aws/eks/posturesec-eks/cluster"
+        } -> null
+      - tags_all          = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "/aws/eks/posturesec-eks/cluster"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.eks.aws_eks_access_entry.this["deployer"] will be destroyed
+  - resource "aws_eks_access_entry" "this" {
+      - access_entry_arn  = "arn:aws:eks:us-east-1:955685857950:access-entry/posturesec-eks/role/955685857950/posturesec-tf-deployer-lab/84d11c0b-d99f-3ed5-7c13-9517d1fd4e32" -> null
+      - cluster_name      = "posturesec-eks" -> null
+      - created_at        = "2026-12-02T18:50:07Z" -> null
+      - id                = "posturesec-eks:arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab" -> null
+      - kubernetes_groups = [] -> null
+      - modified_at       = "2026-12-02T18:50:07Z" -> null
+      - principal_arn     = "arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab" -> null
+      - tags              = {} -> null
+      - tags_all          = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+      - type              = "STANDARD" -> null
+      - user_name         = "arn:aws:sts::955685857950:assumed-role/posturesec-tf-deployer-lab/{{SessionName}}" -> null
+    }
+
+  # module.eks.aws_eks_access_entry.this["root"] will be destroyed
+  - resource "aws_eks_access_entry" "this" {
+      - access_entry_arn  = "arn:aws:eks:us-east-1:955685857950:access-entry/posturesec-eks/root/955685857950//e8d11c0b-d999-d3fb-1327-ea4791edc55c" -> null
+      - cluster_name      = "posturesec-eks" -> null
+      - created_at        = "2026-12-02T18:50:07Z" -> null
+      - id                = "posturesec-eks:arn:aws:iam::955685857950:root" -> null
+      - kubernetes_groups = [] -> null
+      - modified_at       = "2026-12-02T18:50:07Z" -> null
+      - principal_arn     = "arn:aws:iam::955685857950:root" -> null
+      - tags              = {} -> null
+      - tags_all          = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+      - type              = "STANDARD" -> null
+      - user_name         = "arn:aws:iam::955685857950:root" -> null
+    }
+
+  # module.eks.aws_eks_access_policy_association.this["deployer_admin"] will be destroyed
+  - resource "aws_eks_access_policy_association" "this" {
+      - associated_at = "2026-12-02 18:50:08.353 +0000 UTC" -> null
+      - cluster_name  = "posturesec-eks" -> null
+      - id            = "posturesec-eks#arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab#arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy" -> null
+      - modified_at   = "2026-12-02 18:50:08.353 +0000 UTC" -> null
+      - policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy" -> null
+      - principal_arn = "arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab" -> null
+
+      - access_scope {
+          - namespaces = [] -> null
+          - type       = "cluster" -> null
+        }
+    }
+
+  # module.eks.aws_eks_access_policy_association.this["root_admin"] will be destroyed
+  - resource "aws_eks_access_policy_association" "this" {
+      - associated_at = "2026-12-02 18:50:08.657 +0000 UTC" -> null
+      - cluster_name  = "posturesec-eks" -> null
+      - id            = "posturesec-eks#arn:aws:iam::955685857950:root#arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy" -> null
+      - modified_at   = "2026-12-02 18:50:08.657 +0000 UTC" -> null
+      - policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy" -> null
+      - principal_arn = "arn:aws:iam::955685857950:root" -> null
+
+      - access_scope {
+          - namespaces = [] -> null
+          - type       = "cluster" -> null
+        }
+    }
+
+  # module.eks.aws_eks_addon.this["coredns"] will be destroyed
+  - resource "aws_eks_addon" "this" {
+      - addon_name                  = "coredns" -> null
+      - addon_version               = "v1.11.4-eksbuild.104" -> null
+      - arn                         = "arn:aws:eks:us-east-1:955685857950:addon/posturesec-eks/coredns/f6d11c0c-fed7-aa15-4ae8-e4acd5c0913c" -> null
+      - cluster_name                = "posturesec-eks" -> null
+      - created_at                  = "2026-12-02T18:52:37Z" -> null
+      - id                          = "posturesec-eks:coredns" -> null
+      - modified_at                 = "2026-12-02T18:52:49Z" -> null
+      - preserve                    = true -> null
+      - resolve_conflicts_on_create = "OVERWRITE" -> null
+      - resolve_conflicts_on_update = "OVERWRITE" -> null
+      - tags                        = {} -> null
+      - tags_all                    = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (2 unchanged attributes hidden)
+
+      - timeouts {}
+    }
+
+  # module.eks.aws_eks_addon.this["kube-proxy"] will be destroyed
+  - resource "aws_eks_addon" "this" {
+      - addon_name                  = "kube-proxy" -> null
+      - addon_version               = "v1.32.13-eksbuild.72" -> null
+      - arn                         = "arn:aws:eks:us-east-1:955685857950:addon/posturesec-eks/kube-proxy/e2d11c0c-fed4-f0f7-3b3a-e405a509c184" -> null
+      - cluster_name                = "posturesec-eks" -> null
+      - created_at                  = "2026-12-02T18:52:37Z" -> null
+      - id                          = "posturesec-eks:kube-proxy" -> null
+      - modified_at                 = "2026-12-02T18:52:43Z" -> null
+      - preserve                    = true -> null
+      - resolve_conflicts_on_create = "OVERWRITE" -> null
+      - resolve_conflicts_on_update = "OVERWRITE" -> null
+      - tags                        = {} -> null
+      - tags_all                    = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (2 unchanged attributes hidden)
+
+      - timeouts {}
+    }
+
+  # module.eks.aws_eks_addon.this["vpc-cni"] will be destroyed
+  - resource "aws_eks_addon" "this" {
+      - addon_name                  = "vpc-cni" -> null
+      - addon_version               = "v1.23.3-eksbuild.2" -> null
+      - arn                         = "arn:aws:eks:us-east-1:955685857950:addon/posturesec-eks/vpc-cni/04d11c0c-fed1-c8d7-737c-f830832f67fb" -> null
+      - cluster_name                = "posturesec-eks" -> null
+      - created_at                  = "2026-12-02T18:52:37Z" -> null
+      - id                          = "posturesec-eks:vpc-cni" -> null
+      - modified_at                 = "2026-12-02T18:53:13Z" -> null
+      - preserve                    = true -> null
+      - resolve_conflicts_on_create = "OVERWRITE" -> null
+      - resolve_conflicts_on_update = "OVERWRITE" -> null
+      - tags                        = {} -> null
+      - tags_all                    = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (2 unchanged attributes hidden)
+
+      - timeouts {}
+    }
+
+  # module.eks.aws_eks_cluster.this[0] will be destroyed
+  - resource "aws_eks_cluster" "this" {
+      - arn                           = "arn:aws:eks:us-east-1:955685857950:cluster/posturesec-eks" -> null
+      - bootstrap_self_managed_addons = true -> null
+      - certificate_authority         = [
+          - {
+              - data = "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNVENDQWhtZ0F3SUJBZ0lRUU9wb2tmUUJYTExaK3hUekRBcTBhekFOQmdrcWhraUc5dzBCQVFzRkFEQW4KTVJBd0RnWURWUVFLRXdkQlYxTWdSVXRUTVJNd0VRWURWUVFERXdwcmRXSmxjbTVsZEdWek1CNFhEVEkyTVRJdwpNakU0TkRBeE5sb1hEVE14TVRJd01URTROREF4Tmxvd0p6RVFNQTRHQTFVRUNoTUhRVmRUSUVWTFV6RVRNQkVHCkExVUVBeE1LYTNWaVpYSnVaWFJsY3pDQ0FTSXdEUVlKS29aSWh2Y05BUUVCQlFBRGdnRVBBRENDQVFvQ2dnRUIKQUxSMHljOW5mdnc3UEU1YUtFd2cyMG9JTXpPeDM1bXpuOVBXV0RQQVVGcnA5WWQxMkpnU2VXS2doUmZDSTFZTQpGZVVOTzVDcklRSTF1anZCMmhmQnczbVVWZzFzd2Y4aTR6SnRhYUpYdmc1c3pYeEN3QUluZHp0WllwUmhCM1VyCmJ2bUxCcGphWmhEeFAraVNSVitCVSs5eUdSZm93ZVYrQTQyTWJ0ZXVvS3IxOUx0L2t3ajV2c09sTjJMaTgzWkcKalpKZ2o1WkhUNXpOdlR1dGxrL3BxcTBlbEY2aHNoVVY0TmUreWdOUXNNczhEMXNGekQrOFJnY3lKOFExN2pHdgp6eDJsb3FZekJYaE53cVRCTjBvV0tLSjFHeWErMWM1NU9QMWMzWnhtclBndGlBN2xncTlaZzZyNkhHTU92RDBwCjRuTUdadVNOSzVWTlpKbXdZYXNkd2RrQ0F3RUFBYU5aTUZjd0RnWURWUjBQQVFIL0JBUURBZ0trTUE4R0ExVWQKRXdFQi93UUZNQU1CQWY4d0hRWURWUjBPQkJZRUZMSElLUDl1RmpVMVVDc1ovLy85ZlB2aEhPR1hNQlVHQTFVZApFUVFPTUF5Q0NtdDFZbVZ5Ym1WMFpYTXdEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBS3NST2VsZGovazA2cThwCm5PcGFTQm5UbFUvVzEzUXh0QXV5NWlqaXZGZ2pFS1pwWUs5SjFydVVveDJwOERpYVNSZUE4VjAvUnRySUxJcXYKSkpzS0djSG9wdWt2cGErTXVOekxkSDkwU0ZEaGFLUDk4UVFzY25nenNDSXh5TjFrMDc1NDJXQ0RlOHNQVkhuQwpxT0ZWUWhvVVRNL3kwMjNwRHkzYm9wSlNOckRkTmdFU0pOS1FJaEx2cU5meFBndnN1YXZJdW0wdFk3N3Jla3I4CjJjSkRDQ0VHbDdBZ3lhQ0VpTTNDQ1hlczRkMVBZV1hreDBEdllFamxrTUdta1h3YjlZVFBhOFArL29yeTVoTXIKYUVhT0k0eExnMCtlVTd5bFJJbmNPb1NxNnlKSFdwVlRLWHpVMGJqOFZ5WUZrSENZQmEzMmVFeHk0dDNDSlRNSwpleUVKVm5VPQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg=="
+            },
+        ] -> null
+      - created_at                    = "2026-12-02T18:40:02Z" -> null
+      - enabled_cluster_log_types     = [
+          - "api",
+          - "audit",
+          - "authenticator",
+          - "controllerManager",
+          - "scheduler",
+        ] -> null
+      - endpoint                      = "https://0BF99DD3C3420FB8410BE7A595450936.gr7.us-east-1.eks.amazonaws.com" -> null
+      - id                            = "posturesec-eks" -> null
+      - identity                      = [
+          - {
+              - oidc = [
+                  - {
+                      - issuer = "https://oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936"
+                    },
+                ]
+            },
+        ] -> null
+      - name                          = "posturesec-eks" -> null
+      - platform_version              = "eks.60" -> null
+      - role_arn                      = "arn:aws:iam::955685857950:role/posturesec-eks-cluster-20261202182807230700000001" -> null
+      - status                        = "ACTIVE" -> null
+      - tags                          = {
+          - "terraform-aws-modules" = "eks"
+        } -> null
+      - tags_all                      = {
+          - "Environment"           = "dev"
+          - "ManagedBy"             = "Terraform"
+          - "Project"               = "PostureSec"
+          - "terraform-aws-modules" = "eks"
+        } -> null
+      - version                       = "1.32" -> null
+
+      - access_config {
+          - authentication_mode                         = "API_AND_CONFIG_MAP" -> null
+          - bootstrap_cluster_creator_admin_permissions = false -> null
+        }
+
+      - encryption_config {
+          - resources = [
+              - "secrets",
+            ] -> null
+
+          - provider {
+              - key_arn = "arn:aws:kms:us-east-1:955685857950:key/00fd8f5f-94db-4a1e-bb09-18b3ac712c3f" -> null
+            }
+        }
+
+      - kubernetes_network_config {
+          - ip_family         = "ipv4" -> null
+          - service_ipv4_cidr = "172.20.0.0/16" -> null
+            # (1 unchanged attribute hidden)
+
+          - elastic_load_balancing {
+              - enabled = false -> null
+            }
+        }
+
+      - timeouts {}
+
+      - upgrade_policy {
+          - support_type = "EXTENDED" -> null
+        }
+
+      - vpc_config {
+          - cluster_security_group_id = "sg-0d83b2ca57d025fb0" -> null
+          - endpoint_private_access   = true -> null
+          - endpoint_public_access    = true -> null
+          - public_access_cidrs       = [
+              - "168.253.117.168/32",
+            ] -> null
+          - security_group_ids        = [
+              - "sg-0a6b7a1d7064ef5d9",
+            ] -> null
+          - subnet_ids                = [
+              - "subnet-028cdb7b62b8df8e0",
+              - "subnet-02f687ae507aaa4c5",
+              - "subnet-0f12e43df4358d700",
+            ] -> null
+          - vpc_id                    = "vpc-0338a2fa0b810d71d" -> null
+        }
+    }
+
+  # module.eks.aws_iam_openid_connect_provider.oidc_provider[0] will be destroyed
+  - resource "aws_iam_openid_connect_provider" "oidc_provider" {
+      - arn             = "arn:aws:iam::955685857950:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936" -> null
+      - client_id_list  = [
+          - "sts.amazonaws.com",
+        ] -> null
+      - id              = "arn:aws:iam::955685857950:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936" -> null
+      - tags            = {
+          - "Name" = "posturesec-eks-eks-irsa"
+        } -> null
+      - tags_all        = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-eks-irsa"
+          - "Project"     = "PostureSec"
+        } -> null
+      - thumbprint_list = [
+          - "06b25927c42a721631c1efd9431e648fa62e1e39",
+        ] -> null
+      - url             = "oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936" -> null
+    }
+
+  # module.eks.aws_iam_policy.cluster_encryption[0] will be destroyed
+  - resource "aws_iam_policy" "cluster_encryption" {
+      - arn              = "arn:aws:iam::955685857950:policy/posturesec-eks-cluster-ClusterEncryption2026120218283426510000000d" -> null
+      - attachment_count = 1 -> null
+      - description      = "Cluster encryption policy to allow cluster role to utilize CMK provided" -> null
+      - id               = "arn:aws:iam::955685857950:policy/posturesec-eks-cluster-ClusterEncryption2026120218283426510000000d" -> null
+      - name             = "posturesec-eks-cluster-ClusterEncryption2026120218283426510000000d" -> null
+      - name_prefix      = "posturesec-eks-cluster-ClusterEncryption" -> null
+      - path             = "/" -> null
+      - policy           = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action   = [
+                          - "kms:Encrypt",
+                          - "kms:Decrypt",
+                          - "kms:ListGrants",
+                          - "kms:DescribeKey",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:kms:us-east-1:955685857950:key/00fd8f5f-94db-4a1e-bb09-18b3ac712c3f"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - policy_id        = "ANPA55A2Q5KPKOE5QVBAH" -> null
+      - tags             = {} -> null
+      - tags_all         = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+    }
+
+  # module.eks.aws_iam_policy.custom[0] will be destroyed
+  - resource "aws_iam_policy" "custom" {
+      - arn              = "arn:aws:iam::955685857950:policy/posturesec-eks-cluster-20261202182807231400000002" -> null
+      - attachment_count = 1 -> null
+      - id               = "arn:aws:iam::955685857950:policy/posturesec-eks-cluster-20261202182807231400000002" -> null
+      - name             = "posturesec-eks-cluster-20261202182807231400000002" -> null
+      - name_prefix      = "posturesec-eks-cluster-" -> null
+      - path             = "/" -> null
+      - policy           = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = [
+                          - "ec2:RunInstances",
+                          - "ec2:CreateLaunchTemplate",
+                          - "ec2:CreateFleet",
+                        ]
+                      - Condition = {
+                          - StringEquals = {
+                              - "aws:RequestTag/eks:eks-cluster-name" = "${aws:PrincipalTag/eks:eks-cluster-name}"
+                            }
+                          - StringLike   = {
+                              - "aws:RequestTag/eks:kubernetes-node-class-name" = "*"
+                              - "aws:RequestTag/eks:kubernetes-node-pool-name"  = "*"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Resource  = "*"
+                      - Sid       = "Compute"
+                    },
+                  - {
+                      - Action    = [
+                          - "ec2:CreateVolume",
+                          - "ec2:CreateSnapshot",
+                        ]
+                      - Condition = {
+                          - StringEquals = {
+                              - "aws:RequestTag/eks:eks-cluster-name" = "${aws:PrincipalTag/eks:eks-cluster-name}"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Resource  = [
+                          - "arn:aws:ec2:*:*:volume/*",
+                          - "arn:aws:ec2:*:*:snapshot/*",
+                        ]
+                      - Sid       = "Storage"
+                    },
+                  - {
+                      - Action    = "ec2:CreateNetworkInterface"
+                      - Condition = {
+                          - StringEquals = {
+                              - "aws:RequestTag/eks:eks-cluster-name"         = "${aws:PrincipalTag/eks:eks-cluster-name}"
+                              - "aws:RequestTag/eks:kubernetes-cni-node-name" = "*"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Resource  = "*"
+                      - Sid       = "Networking"
+                    },
+                  - {
+                      - Action    = [
+                          - "elasticloadbalancing:CreateTargetGroup",
+                          - "elasticloadbalancing:CreateRule",
+                          - "elasticloadbalancing:CreateLoadBalancer",
+                          - "elasticloadbalancing:CreateListener",
+                          - "ec2:CreateSecurityGroup",
+                        ]
+                      - Condition = {
+                          - StringEquals = {
+                              - "aws:RequestTag/eks:eks-cluster-name" = "${aws:PrincipalTag/eks:eks-cluster-name}"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Resource  = "*"
+                      - Sid       = "LoadBalancer"
+                    },
+                  - {
+                      - Action    = "shield:CreateProtection"
+                      - Condition = {
+                          - StringEquals = {
+                              - "aws:RequestTag/eks:eks-cluster-name" = "${aws:PrincipalTag/eks:eks-cluster-name}"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Resource  = "*"
+                      - Sid       = "ShieldProtection"
+                    },
+                  - {
+                      - Action    = "shield:TagResource"
+                      - Condition = {
+                          - StringEquals = {
+                              - "aws:RequestTag/eks:eks-cluster-name" = "${aws:PrincipalTag/eks:eks-cluster-name}"
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Resource  = "arn:aws:shield::*:protection/*"
+                      - Sid       = "ShieldTagResource"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - policy_id        = "ANPA55A2Q5KPPFL74LMPB" -> null
+      - tags             = {} -> null
+      - tags_all         = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.eks.aws_iam_role.this[0] will be destroyed
+  - resource "aws_iam_role" "this" {
+      - arn                   = "arn:aws:iam::955685857950:role/posturesec-eks-cluster-20261202182807230700000001" -> null
+      - assume_role_policy    = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = [
+                          - "sts:TagSession",
+                          - "sts:AssumeRole",
+                        ]
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - Service = "eks.amazonaws.com"
+                        }
+                      - Sid       = "EKSClusterAssumeRole"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - create_date           = "2026-12-02T18:28:08Z" -> null
+      - force_detach_policies = true -> null
+      - id                    = "posturesec-eks-cluster-20261202182807230700000001" -> null
+      - managed_policy_arns   = [
+          - "arn:aws:iam::955685857950:policy/posturesec-eks-cluster-20261202182807231400000002",
+          - "arn:aws:iam::955685857950:policy/posturesec-eks-cluster-ClusterEncryption2026120218283426510000000d",
+          - "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy",
+          - "arn:aws:iam::aws:policy/AmazonEKSVPCResourceController",
+        ] -> null
+      - max_session_duration  = 3600 -> null
+      - name                  = "posturesec-eks-cluster-20261202182807230700000001" -> null
+      - name_prefix           = "posturesec-eks-cluster-" -> null
+      - path                  = "/" -> null
+      - permissions_boundary  = "arn:aws:iam::955685857950:policy/posturesec-workload-boundary" -> null
+      - tags                  = {} -> null
+      - tags_all              = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Project"     = "PostureSec"
+        } -> null
+      - unique_id             = "AROA55A2Q5KPAJIHN5FVQ" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.eks.aws_iam_role_policy_attachment.cluster_encryption[0] will be destroyed
+  - resource "aws_iam_role_policy_attachment" "cluster_encryption" {
+      - id         = "posturesec-eks-cluster-20261202182807230700000001-2026120218283523570000000e" -> null
+      - policy_arn = "arn:aws:iam::955685857950:policy/posturesec-eks-cluster-ClusterEncryption2026120218283426510000000d" -> null
+      - role       = "posturesec-eks-cluster-20261202182807230700000001" -> null
+    }
+
+  # module.eks.aws_iam_role_policy_attachment.custom[0] will be destroyed
+  - resource "aws_iam_role_policy_attachment" "custom" {
+      - id         = "posturesec-eks-cluster-20261202182807230700000001-20261202182808793100000003" -> null
+      - policy_arn = "arn:aws:iam::955685857950:policy/posturesec-eks-cluster-20261202182807231400000002" -> null
+      - role       = "posturesec-eks-cluster-20261202182807230700000001" -> null
+    }
+
+  # module.eks.aws_iam_role_policy_attachment.this["AmazonEKSClusterPolicy"] will be destroyed
+  - resource "aws_iam_role_policy_attachment" "this" {
+      - id         = "posturesec-eks-cluster-20261202182807230700000001-20261202182809018900000005" -> null
+      - policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy" -> null
+      - role       = "posturesec-eks-cluster-20261202182807230700000001" -> null
+    }
+
+  # module.eks.aws_iam_role_policy_attachment.this["AmazonEKSVPCResourceController"] will be destroyed
+  - resource "aws_iam_role_policy_attachment" "this" {
+      - id         = "posturesec-eks-cluster-20261202182807230700000001-20261202182808808700000004" -> null
+      - policy_arn = "arn:aws:iam::aws:policy/AmazonEKSVPCResourceController" -> null
+      - role       = "posturesec-eks-cluster-20261202182807230700000001" -> null
+    }
+
+  # module.eks.aws_security_group.cluster[0] will be destroyed
+  - resource "aws_security_group" "cluster" {
+      - arn                    = "arn:aws:ec2:us-east-1:955685857950:security-group/sg-0a6b7a1d7064ef5d9" -> null
+      - description            = "EKS cluster security group" -> null
+      - egress                 = [] -> null
+      - id                     = "sg-0a6b7a1d7064ef5d9" -> null
+      - ingress                = [
+          - {
+              - cidr_blocks      = []
+              - description      = "Node groups to cluster API"
+              - from_port        = 443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = [
+                  - "sg-0a81a0c83c6d830fc",
+                ]
+              - self             = false
+              - to_port          = 443
+            },
+        ] -> null
+      - name                   = "posturesec-eks-cluster-2026120218282423820000000b" -> null
+      - name_prefix            = "posturesec-eks-cluster-" -> null
+      - owner_id               = "955685857950" -> null
+      - revoke_rules_on_delete = false -> null
+      - tags                   = {
+          - "Name" = "posturesec-eks-cluster"
+        } -> null
+      - tags_all               = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-cluster"
+          - "Project"     = "PostureSec"
+        } -> null
+      - vpc_id                 = "vpc-0338a2fa0b810d71d" -> null
+    }
+
+  # module.eks.aws_security_group.node[0] will be destroyed
+  - resource "aws_security_group" "node" {
+      - arn                    = "arn:aws:ec2:us-east-1:955685857950:security-group/sg-0a81a0c83c6d830fc" -> null
+      - description            = "EKS node shared security group" -> null
+      - egress                 = [
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - description      = "Allow all egress"
+              - from_port        = 0
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "-1"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 0
+            },
+        ] -> null
+      - id                     = "sg-0a81a0c83c6d830fc" -> null
+      - ingress                = [
+          - {
+              - cidr_blocks      = []
+              - description      = "Cluster API to node 4443/tcp webhook"
+              - from_port        = 4443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = [
+                  - "sg-0a6b7a1d7064ef5d9",
+                ]
+              - self             = false
+              - to_port          = 4443
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "Cluster API to node 6443/tcp webhook"
+              - from_port        = 6443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = [
+                  - "sg-0a6b7a1d7064ef5d9",
+                ]
+              - self             = false
+              - to_port          = 6443
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "Cluster API to node 8443/tcp webhook"
+              - from_port        = 8443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = [
+                  - "sg-0a6b7a1d7064ef5d9",
+                ]
+              - self             = false
+              - to_port          = 8443
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "Cluster API to node 9443/tcp webhook"
+              - from_port        = 9443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = [
+                  - "sg-0a6b7a1d7064ef5d9",
+                ]
+              - self             = false
+              - to_port          = 9443
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "Cluster API to node groups"
+              - from_port        = 443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = [
+                  - "sg-0a6b7a1d7064ef5d9",
+                ]
+              - self             = false
+              - to_port          = 443
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "Cluster API to node kubelets"
+              - from_port        = 10250
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = [
+                  - "sg-0a6b7a1d7064ef5d9",
+                ]
+              - self             = false
+              - to_port          = 10250
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "Node to node CoreDNS UDP"
+              - from_port        = 53
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "udp"
+              - security_groups  = []
+              - self             = true
+              - to_port          = 53
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "Node to node CoreDNS"
+              - from_port        = 53
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = true
+              - to_port          = 53
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "Node to node ingress on ephemeral ports"
+              - from_port        = 1025
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = true
+              - to_port          = 65535
+            },
+        ] -> null
+      - name                   = "posturesec-eks-node-2026120218282371840000000a" -> null
+      - name_prefix            = "posturesec-eks-node-" -> null
+      - owner_id               = "955685857950" -> null
+      - revoke_rules_on_delete = false -> null
+      - tags                   = {
+          - "Name"                                 = "posturesec-eks-node"
+          - "kubernetes.io/cluster/posturesec-eks" = "owned"
+        } -> null
+      - tags_all               = {
+          - "Environment"                          = "dev"
+          - "ManagedBy"                            = "Terraform"
+          - "Name"                                 = "posturesec-eks-node"
+          - "Project"                              = "PostureSec"
+          - "kubernetes.io/cluster/posturesec-eks" = "owned"
+        } -> null
+      - vpc_id                 = "vpc-0338a2fa0b810d71d" -> null
+    }
+
+  # module.eks.aws_security_group_rule.cluster["ingress_nodes_443"] will be destroyed
+  - resource "aws_security_group_rule" "cluster" {
+      - description              = "Node groups to cluster API" -> null
+      - from_port                = 443 -> null
+      - id                       = "sgrule-391091295" -> null
+      - protocol                 = "tcp" -> null
+      - security_group_id        = "sg-0a6b7a1d7064ef5d9" -> null
+      - security_group_rule_id   = "sgr-0f0a836eba98589ef" -> null
+      - self                     = false -> null
+      - source_security_group_id = "sg-0a81a0c83c6d830fc" -> null
+      - to_port                  = 443 -> null
+      - type                     = "ingress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["egress_all"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - cidr_blocks            = [
+          - "0.0.0.0/0",
+        ] -> null
+      - description            = "Allow all egress" -> null
+      - from_port              = 0 -> null
+      - id                     = "sgrule-2042139222" -> null
+      - prefix_list_ids        = [] -> null
+      - protocol               = "-1" -> null
+      - security_group_id      = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id = "sgr-023181de0c5734422" -> null
+      - self                   = false -> null
+      - to_port                = 0 -> null
+      - type                   = "egress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["ingress_cluster_443"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - description              = "Cluster API to node groups" -> null
+      - from_port                = 443 -> null
+      - id                       = "sgrule-3862510003" -> null
+      - prefix_list_ids          = [] -> null
+      - protocol                 = "tcp" -> null
+      - security_group_id        = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id   = "sgr-0f87592515c0dc382" -> null
+      - self                     = false -> null
+      - source_security_group_id = "sg-0a6b7a1d7064ef5d9" -> null
+      - to_port                  = 443 -> null
+      - type                     = "ingress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["ingress_cluster_4443_webhook"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - description              = "Cluster API to node 4443/tcp webhook" -> null
+      - from_port                = 4443 -> null
+      - id                       = "sgrule-3245220368" -> null
+      - prefix_list_ids          = [] -> null
+      - protocol                 = "tcp" -> null
+      - security_group_id        = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id   = "sgr-07be7968526b004de" -> null
+      - self                     = false -> null
+      - source_security_group_id = "sg-0a6b7a1d7064ef5d9" -> null
+      - to_port                  = 4443 -> null
+      - type                     = "ingress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["ingress_cluster_6443_webhook"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - description              = "Cluster API to node 6443/tcp webhook" -> null
+      - from_port                = 6443 -> null
+      - id                       = "sgrule-137119110" -> null
+      - prefix_list_ids          = [] -> null
+      - protocol                 = "tcp" -> null
+      - security_group_id        = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id   = "sgr-0c89e12e186f92379" -> null
+      - self                     = false -> null
+      - source_security_group_id = "sg-0a6b7a1d7064ef5d9" -> null
+      - to_port                  = 6443 -> null
+      - type                     = "ingress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["ingress_cluster_8443_webhook"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - description              = "Cluster API to node 8443/tcp webhook" -> null
+      - from_port                = 8443 -> null
+      - id                       = "sgrule-460356007" -> null
+      - prefix_list_ids          = [] -> null
+      - protocol                 = "tcp" -> null
+      - security_group_id        = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id   = "sgr-0dd198df767e40a71" -> null
+      - self                     = false -> null
+      - source_security_group_id = "sg-0a6b7a1d7064ef5d9" -> null
+      - to_port                  = 8443 -> null
+      - type                     = "ingress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["ingress_cluster_9443_webhook"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - description              = "Cluster API to node 9443/tcp webhook" -> null
+      - from_port                = 9443 -> null
+      - id                       = "sgrule-2144422508" -> null
+      - prefix_list_ids          = [] -> null
+      - protocol                 = "tcp" -> null
+      - security_group_id        = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id   = "sgr-0fafec447e0ed0e82" -> null
+      - self                     = false -> null
+      - source_security_group_id = "sg-0a6b7a1d7064ef5d9" -> null
+      - to_port                  = 9443 -> null
+      - type                     = "ingress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["ingress_cluster_kubelet"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - description              = "Cluster API to node kubelets" -> null
+      - from_port                = 10250 -> null
+      - id                       = "sgrule-1967649807" -> null
+      - prefix_list_ids          = [] -> null
+      - protocol                 = "tcp" -> null
+      - security_group_id        = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id   = "sgr-0a0ef9bd50ba4ef00" -> null
+      - self                     = false -> null
+      - source_security_group_id = "sg-0a6b7a1d7064ef5d9" -> null
+      - to_port                  = 10250 -> null
+      - type                     = "ingress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["ingress_nodes_ephemeral"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - description            = "Node to node ingress on ephemeral ports" -> null
+      - from_port              = 1025 -> null
+      - id                     = "sgrule-2618525442" -> null
+      - prefix_list_ids        = [] -> null
+      - protocol               = "tcp" -> null
+      - security_group_id      = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id = "sgr-034a783b73b012867" -> null
+      - self                   = true -> null
+      - to_port                = 65535 -> null
+      - type                   = "ingress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["ingress_self_coredns_tcp"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - description            = "Node to node CoreDNS" -> null
+      - from_port              = 53 -> null
+      - id                     = "sgrule-1818473202" -> null
+      - prefix_list_ids        = [] -> null
+      - protocol               = "tcp" -> null
+      - security_group_id      = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id = "sgr-0c42c7f1d062120b6" -> null
+      - self                   = true -> null
+      - to_port                = 53 -> null
+      - type                   = "ingress" -> null
+    }
+
+  # module.eks.aws_security_group_rule.node["ingress_self_coredns_udp"] will be destroyed
+  - resource "aws_security_group_rule" "node" {
+      - description            = "Node to node CoreDNS UDP" -> null
+      - from_port              = 53 -> null
+      - id                     = "sgrule-3359379741" -> null
+      - prefix_list_ids        = [] -> null
+      - protocol               = "udp" -> null
+      - security_group_id      = "sg-0a81a0c83c6d830fc" -> null
+      - security_group_rule_id = "sgr-0ae15d4490a1c643e" -> null
+      - self                   = true -> null
+      - to_port                = 53 -> null
+      - type                   = "ingress" -> null
+    }
+
+  # module.eks.time_sleep.this[0] will be destroyed
+  - resource "time_sleep" "this" {
+      - create_duration = "30s" -> null
+      - id              = "2026-12-02T18:50:36Z" -> null
+      - triggers        = {
+          - "cluster_certificate_authority_data" = "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNVENDQWhtZ0F3SUJBZ0lRUU9wb2tmUUJYTExaK3hUekRBcTBhekFOQmdrcWhraUc5dzBCQVFzRkFEQW4KTVJBd0RnWURWUVFLRXdkQlYxTWdSVXRUTVJNd0VRWURWUVFERXdwcmRXSmxjbTVsZEdWek1CNFhEVEkyTVRJdwpNakU0TkRBeE5sb1hEVE14TVRJd01URTROREF4Tmxvd0p6RVFNQTRHQTFVRUNoTUhRVmRUSUVWTFV6RVRNQkVHCkExVUVBeE1LYTNWaVpYSnVaWFJsY3pDQ0FTSXdEUVlKS29aSWh2Y05BUUVCQlFBRGdnRVBBRENDQVFvQ2dnRUIKQUxSMHljOW5mdnc3UEU1YUtFd2cyMG9JTXpPeDM1bXpuOVBXV0RQQVVGcnA5WWQxMkpnU2VXS2doUmZDSTFZTQpGZVVOTzVDcklRSTF1anZCMmhmQnczbVVWZzFzd2Y4aTR6SnRhYUpYdmc1c3pYeEN3QUluZHp0WllwUmhCM1VyCmJ2bUxCcGphWmhEeFAraVNSVitCVSs5eUdSZm93ZVYrQTQyTWJ0ZXVvS3IxOUx0L2t3ajV2c09sTjJMaTgzWkcKalpKZ2o1WkhUNXpOdlR1dGxrL3BxcTBlbEY2aHNoVVY0TmUreWdOUXNNczhEMXNGekQrOFJnY3lKOFExN2pHdgp6eDJsb3FZekJYaE53cVRCTjBvV0tLSjFHeWErMWM1NU9QMWMzWnhtclBndGlBN2xncTlaZzZyNkhHTU92RDBwCjRuTUdadVNOSzVWTlpKbXdZYXNkd2RrQ0F3RUFBYU5aTUZjd0RnWURWUjBQQVFIL0JBUURBZ0trTUE4R0ExVWQKRXdFQi93UUZNQU1CQWY4d0hRWURWUjBPQkJZRUZMSElLUDl1RmpVMVVDc1ovLy85ZlB2aEhPR1hNQlVHQTFVZApFUVFPTUF5Q0NtdDFZbVZ5Ym1WMFpYTXdEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBS3NST2VsZGovazA2cThwCm5PcGFTQm5UbFUvVzEzUXh0QXV5NWlqaXZGZ2pFS1pwWUs5SjFydVVveDJwOERpYVNSZUE4VjAvUnRySUxJcXYKSkpzS0djSG9wdWt2cGErTXVOekxkSDkwU0ZEaGFLUDk4UVFzY25nenNDSXh5TjFrMDc1NDJXQ0RlOHNQVkhuQwpxT0ZWUWhvVVRNL3kwMjNwRHkzYm9wSlNOckRkTmdFU0pOS1FJaEx2cU5meFBndnN1YXZJdW0wdFk3N3Jla3I4CjJjSkRDQ0VHbDdBZ3lhQ0VpTTNDQ1hlczRkMVBZV1hreDBEdllFamxrTUdta1h3YjlZVFBhOFArL29yeTVoTXIKYUVhT0k0eExnMCtlVTd5bFJJbmNPb1NxNnlKSFdwVlRLWHpVMGJqOFZ5WUZrSENZQmEzMmVFeHk0dDNDSlRNSwpleUVKVm5VPQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg=="
+          - "cluster_endpoint"                   = "https://0BF99DD3C3420FB8410BE7A595450936.gr7.us-east-1.eks.amazonaws.com"
+          - "cluster_name"                       = "posturesec-eks"
+          - "cluster_service_cidr"               = "172.20.0.0/16"
+          - "cluster_version"                    = "1.32"
+        } -> null
+    }
+
+  # module.vpc.aws_default_network_acl.this[0] will be destroyed
+  - resource "aws_default_network_acl" "this" {
+      - arn                    = "arn:aws:ec2:us-east-1:955685857950:network-acl/acl-05dad237b45f16ea8" -> null
+      - default_network_acl_id = "acl-05dad237b45f16ea8" -> null
+      - id                     = "acl-05dad237b45f16ea8" -> null
+      - owner_id               = "955685857950" -> null
+      - subnet_ids             = [
+          - "subnet-0012979332b9cfd16",
+          - "subnet-028cdb7b62b8df8e0",
+          - "subnet-02f687ae507aaa4c5",
+          - "subnet-047ff4cffdfbf6ab8",
+          - "subnet-0f12e43df4358d700",
+          - "subnet-0f1cceec2e275a803",
+        ] -> null
+      - tags                   = {
+          - "Name" = "posturesec-eks-vpc-default"
+        } -> null
+      - tags_all               = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-vpc-default"
+          - "Project"     = "PostureSec"
+        } -> null
+      - vpc_id                 = "vpc-0338a2fa0b810d71d" -> null
+
+      - egress {
+          - action          = "allow" -> null
+          - from_port       = 0 -> null
+          - icmp_code       = 0 -> null
+          - icmp_type       = 0 -> null
+          - ipv6_cidr_block = "::/0" -> null
+          - protocol        = "-1" -> null
+          - rule_no         = 101 -> null
+          - to_port         = 0 -> null
+            # (1 unchanged attribute hidden)
+        }
+      - egress {
+          - action          = "allow" -> null
+          - cidr_block      = "0.0.0.0/0" -> null
+          - from_port       = 0 -> null
+          - icmp_code       = 0 -> null
+          - icmp_type       = 0 -> null
+          - protocol        = "-1" -> null
+          - rule_no         = 100 -> null
+          - to_port         = 0 -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - ingress {
+          - action          = "allow" -> null
+          - from_port       = 0 -> null
+          - icmp_code       = 0 -> null
+          - icmp_type       = 0 -> null
+          - ipv6_cidr_block = "::/0" -> null
+          - protocol        = "-1" -> null
+          - rule_no         = 101 -> null
+          - to_port         = 0 -> null
+            # (1 unchanged attribute hidden)
+        }
+      - ingress {
+          - action          = "allow" -> null
+          - cidr_block      = "0.0.0.0/0" -> null
+          - from_port       = 0 -> null
+          - icmp_code       = 0 -> null
+          - icmp_type       = 0 -> null
+          - protocol        = "-1" -> null
+          - rule_no         = 100 -> null
+          - to_port         = 0 -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # module.vpc.aws_default_route_table.default[0] will be destroyed
+  - resource "aws_default_route_table" "default" {
+      - arn                    = "arn:aws:ec2:us-east-1:955685857950:route-table/rtb-0cfa3257c9cfbcd15" -> null
+      - default_route_table_id = "rtb-0cfa3257c9cfbcd15" -> null
+      - id                     = "rtb-0cfa3257c9cfbcd15" -> null
+      - owner_id               = "955685857950" -> null
+      - propagating_vgws       = [] -> null
+      - route                  = [] -> null
+      - tags                   = {
+          - "Name" = "posturesec-eks-vpc-default"
+        } -> null
+      - tags_all               = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-vpc-default"
+          - "Project"     = "PostureSec"
+        } -> null
+      - vpc_id                 = "vpc-0338a2fa0b810d71d" -> null
+
+      - timeouts {
+          - create = "5m" -> null
+          - update = "5m" -> null
+        }
+    }
+
+  # module.vpc.aws_default_security_group.this[0] will be destroyed
+  - resource "aws_default_security_group" "this" {
+      - arn                    = "arn:aws:ec2:us-east-1:955685857950:security-group/sg-006385651ec4f6585" -> null
+      - description            = "default VPC security group" -> null
+      - egress                 = [] -> null
+      - id                     = "sg-006385651ec4f6585" -> null
+      - ingress                = [] -> null
+      - name                   = "default" -> null
+      - owner_id               = "955685857950" -> null
+      - revoke_rules_on_delete = false -> null
+      - tags                   = {
+          - "Name" = "posturesec-eks-vpc-default"
+        } -> null
+      - tags_all               = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-vpc-default"
+          - "Project"     = "PostureSec"
+        } -> null
+      - vpc_id                 = "vpc-0338a2fa0b810d71d" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.vpc.aws_eip.nat[0] will be destroyed
+  - resource "aws_eip" "nat" {
+      - allocation_id            = "eipalloc-01155c8265405c1e8" -> null
+      - arn                      = "arn:aws:ec2:us-east-1:955685857950:elastic-ip/eipalloc-01155c8265405c1e8" -> null
+      - association_id           = "eipassoc-04dd30fd4ee6c713f" -> null
+      - domain                   = "vpc" -> null
+      - id                       = "eipalloc-01155c8265405c1e8" -> null
+      - network_border_group     = "us-east-1" -> null
+      - network_interface        = "eni-06779dca90513a74f" -> null
+      - private_dns              = "ip-10-0-48-189.ec2.internal" -> null
+      - private_ip               = "10.0.48.189" -> null
+      - public_dns               = "ec2-44-193-52-177.compute-1.amazonaws.com" -> null
+      - public_ip                = "44.193.52.177" -> null
+      - public_ipv4_pool         = "amazon" -> null
+      - tags                     = {
+          - "Name" = "posturesec-eks-vpc-us-east-1a"
+        } -> null
+      - tags_all                 = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-vpc-us-east-1a"
+          - "Project"     = "PostureSec"
+        } -> null
+      - vpc                      = true -> null
+        # (5 unchanged attributes hidden)
+    }
+
+  # module.vpc.aws_internet_gateway.this[0] will be destroyed
+  - resource "aws_internet_gateway" "this" {
+      - arn      = "arn:aws:ec2:us-east-1:955685857950:internet-gateway/igw-0c86e7d5549523a9d" -> null
+      - id       = "igw-0c86e7d5549523a9d" -> null
+      - owner_id = "955685857950" -> null
+      - tags     = {
+          - "Name" = "posturesec-eks-vpc"
+        } -> null
+      - tags_all = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-vpc"
+          - "Project"     = "PostureSec"
+        } -> null
+      - vpc_id   = "vpc-0338a2fa0b810d71d" -> null
+    }
+
+  # module.vpc.aws_nat_gateway.this[0] will be destroyed
+  - resource "aws_nat_gateway" "this" {
+      - allocation_id                      = "eipalloc-01155c8265405c1e8" -> null
+      - association_id                     = "eipassoc-04dd30fd4ee6c713f" -> null
+      - connectivity_type                  = "public" -> null
+      - id                                 = "nat-0befa3552ddae3c49" -> null
+      - network_interface_id               = "eni-06779dca90513a74f" -> null
+      - private_ip                         = "10.0.48.189" -> null
+      - public_ip                          = "44.193.52.177" -> null
+      - secondary_allocation_ids           = [] -> null
+      - secondary_private_ip_address_count = 0 -> null
+      - secondary_private_ip_addresses     = [] -> null
+      - subnet_id                          = "subnet-0f1cceec2e275a803" -> null
+      - tags                               = {
+          - "Name" = "posturesec-eks-vpc-us-east-1a"
+        } -> null
+      - tags_all                           = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-vpc-us-east-1a"
+          - "Project"     = "PostureSec"
+        } -> null
+    }
+
+  # module.vpc.aws_route.private_nat_gateway[0] will be destroyed
+  - resource "aws_route" "private_nat_gateway" {
+      - destination_cidr_block      = "0.0.0.0/0" -> null
+      - id                          = "r-rtb-051fb0d7b58dd87571080289494" -> null
+      - nat_gateway_id              = "nat-0befa3552ddae3c49" -> null
+      - origin                      = "CreateRoute" -> null
+      - route_table_id              = "rtb-051fb0d7b58dd8757" -> null
+      - state                       = "active" -> null
+        # (13 unchanged attributes hidden)
+
+      - timeouts {
+          - create = "5m" -> null
+        }
+    }
+
+  # module.vpc.aws_route.public_internet_gateway[0] will be destroyed
+  - resource "aws_route" "public_internet_gateway" {
+      - destination_cidr_block      = "0.0.0.0/0" -> null
+      - gateway_id                  = "igw-0c86e7d5549523a9d" -> null
+      - id                          = "r-rtb-0e50ba132f1f788471080289494" -> null
+      - origin                      = "CreateRoute" -> null
+      - route_table_id              = "rtb-0e50ba132f1f78847" -> null
+      - state                       = "active" -> null
+        # (13 unchanged attributes hidden)
+
+      - timeouts {
+          - create = "5m" -> null
+        }
+    }
+
+  # module.vpc.aws_route_table.private[0] will be destroyed
+  - resource "aws_route_table" "private" {
+      - arn              = "arn:aws:ec2:us-east-1:955685857950:route-table/rtb-051fb0d7b58dd8757" -> null
+      - id               = "rtb-051fb0d7b58dd8757" -> null
+      - owner_id         = "955685857950" -> null
+      - propagating_vgws = [] -> null
+      - route            = [
+          - {
+              - cidr_block                 = "0.0.0.0/0"
+              - nat_gateway_id             = "nat-0befa3552ddae3c49"
+                # (11 unchanged attributes hidden)
+            },
+        ] -> null
+      - tags             = {
+          - "Name" = "posturesec-eks-vpc-private"
+        } -> null
+      - tags_all         = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-vpc-private"
+          - "Project"     = "PostureSec"
+        } -> null
+      - vpc_id           = "vpc-0338a2fa0b810d71d" -> null
+    }
+
+  # module.vpc.aws_route_table.public[0] will be destroyed
+  - resource "aws_route_table" "public" {
+      - arn              = "arn:aws:ec2:us-east-1:955685857950:route-table/rtb-0e50ba132f1f78847" -> null
+      - id               = "rtb-0e50ba132f1f78847" -> null
+      - owner_id         = "955685857950" -> null
+      - propagating_vgws = [] -> null
+      - route            = [
+          - {
+              - cidr_block                 = "0.0.0.0/0"
+              - gateway_id                 = "igw-0c86e7d5549523a9d"
+                # (11 unchanged attributes hidden)
+            },
+        ] -> null
+      - tags             = {
+          - "Name" = "posturesec-eks-vpc-public"
+        } -> null
+      - tags_all         = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-vpc-public"
+          - "Project"     = "PostureSec"
+        } -> null
+      - vpc_id           = "vpc-0338a2fa0b810d71d" -> null
+    }
+
+  # module.vpc.aws_route_table_association.private[0] will be destroyed
+  - resource "aws_route_table_association" "private" {
+      - id             = "rtbassoc-0eb31dd26ec3d292e" -> null
+      - route_table_id = "rtb-051fb0d7b58dd8757" -> null
+      - subnet_id      = "subnet-0f12e43df4358d700" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.vpc.aws_route_table_association.private[1] will be destroyed
+  - resource "aws_route_table_association" "private" {
+      - id             = "rtbassoc-0de3da2a3d5dee3f2" -> null
+      - route_table_id = "rtb-051fb0d7b58dd8757" -> null
+      - subnet_id      = "subnet-02f687ae507aaa4c5" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.vpc.aws_route_table_association.private[2] will be destroyed
+  - resource "aws_route_table_association" "private" {
+      - id             = "rtbassoc-0c93b052f0bb8d22a" -> null
+      - route_table_id = "rtb-051fb0d7b58dd8757" -> null
+      - subnet_id      = "subnet-028cdb7b62b8df8e0" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.vpc.aws_route_table_association.public[0] will be destroyed
+  - resource "aws_route_table_association" "public" {
+      - id             = "rtbassoc-0aba048a5b12430e6" -> null
+      - route_table_id = "rtb-0e50ba132f1f78847" -> null
+      - subnet_id      = "subnet-0f1cceec2e275a803" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.vpc.aws_route_table_association.public[1] will be destroyed
+  - resource "aws_route_table_association" "public" {
+      - id             = "rtbassoc-0213f26a3b2ee7fa1" -> null
+      - route_table_id = "rtb-0e50ba132f1f78847" -> null
+      - subnet_id      = "subnet-0012979332b9cfd16" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.vpc.aws_route_table_association.public[2] will be destroyed
+  - resource "aws_route_table_association" "public" {
+      - id             = "rtbassoc-0c074908232ea8daf" -> null
+      - route_table_id = "rtb-0e50ba132f1f78847" -> null
+      - subnet_id      = "subnet-047ff4cffdfbf6ab8" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.vpc.aws_subnet.private[0] will be destroyed
+  - resource "aws_subnet" "private" {
+      - arn                                            = "arn:aws:ec2:us-east-1:955685857950:subnet/subnet-0f12e43df4358d700" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1a" -> null
+      - availability_zone_id                           = "use1-az1" -> null
+      - cidr_block                                     = "10.0.0.0/20" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-0f12e43df4358d700" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = false -> null
+      - owner_id                                       = "955685857950" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name"                            = "posturesec-eks-vpc-private-us-east-1a"
+          - "kubernetes.io/role/internal-elb" = "1"
+        } -> null
+      - tags_all                                       = {
+          - "Environment"                     = "dev"
+          - "ManagedBy"                       = "Terraform"
+          - "Name"                            = "posturesec-eks-vpc-private-us-east-1a"
+          - "Project"                         = "PostureSec"
+          - "kubernetes.io/role/internal-elb" = "1"
+        } -> null
+      - vpc_id                                         = "vpc-0338a2fa0b810d71d" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # module.vpc.aws_subnet.private[1] will be destroyed
+  - resource "aws_subnet" "private" {
+      - arn                                            = "arn:aws:ec2:us-east-1:955685857950:subnet/subnet-02f687ae507aaa4c5" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1b" -> null
+      - availability_zone_id                           = "use1-az2" -> null
+      - cidr_block                                     = "10.0.16.0/20" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-02f687ae507aaa4c5" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = false -> null
+      - owner_id                                       = "955685857950" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name"                            = "posturesec-eks-vpc-private-us-east-1b"
+          - "kubernetes.io/role/internal-elb" = "1"
+        } -> null
+      - tags_all                                       = {
+          - "Environment"                     = "dev"
+          - "ManagedBy"                       = "Terraform"
+          - "Name"                            = "posturesec-eks-vpc-private-us-east-1b"
+          - "Project"                         = "PostureSec"
+          - "kubernetes.io/role/internal-elb" = "1"
+        } -> null
+      - vpc_id                                         = "vpc-0338a2fa0b810d71d" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # module.vpc.aws_subnet.private[2] will be destroyed
+  - resource "aws_subnet" "private" {
+      - arn                                            = "arn:aws:ec2:us-east-1:955685857950:subnet/subnet-028cdb7b62b8df8e0" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1c" -> null
+      - availability_zone_id                           = "use1-az4" -> null
+      - cidr_block                                     = "10.0.32.0/20" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-028cdb7b62b8df8e0" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = false -> null
+      - owner_id                                       = "955685857950" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name"                            = "posturesec-eks-vpc-private-us-east-1c"
+          - "kubernetes.io/role/internal-elb" = "1"
+        } -> null
+      - tags_all                                       = {
+          - "Environment"                     = "dev"
+          - "ManagedBy"                       = "Terraform"
+          - "Name"                            = "posturesec-eks-vpc-private-us-east-1c"
+          - "Project"                         = "PostureSec"
+          - "kubernetes.io/role/internal-elb" = "1"
+        } -> null
+      - vpc_id                                         = "vpc-0338a2fa0b810d71d" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # module.vpc.aws_subnet.public[0] will be destroyed
+  - resource "aws_subnet" "public" {
+      - arn                                            = "arn:aws:ec2:us-east-1:955685857950:subnet/subnet-0f1cceec2e275a803" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1a" -> null
+      - availability_zone_id                           = "use1-az1" -> null
+      - cidr_block                                     = "10.0.48.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-0f1cceec2e275a803" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = false -> null
+      - owner_id                                       = "955685857950" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name"                   = "posturesec-eks-vpc-public-us-east-1a"
+          - "kubernetes.io/role/elb" = "1"
+        } -> null
+      - tags_all                                       = {
+          - "Environment"            = "dev"
+          - "ManagedBy"              = "Terraform"
+          - "Name"                   = "posturesec-eks-vpc-public-us-east-1a"
+          - "Project"                = "PostureSec"
+          - "kubernetes.io/role/elb" = "1"
+        } -> null
+      - vpc_id                                         = "vpc-0338a2fa0b810d71d" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # module.vpc.aws_subnet.public[1] will be destroyed
+  - resource "aws_subnet" "public" {
+      - arn                                            = "arn:aws:ec2:us-east-1:955685857950:subnet/subnet-0012979332b9cfd16" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1b" -> null
+      - availability_zone_id                           = "use1-az2" -> null
+      - cidr_block                                     = "10.0.49.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-0012979332b9cfd16" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = false -> null
+      - owner_id                                       = "955685857950" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name"                   = "posturesec-eks-vpc-public-us-east-1b"
+          - "kubernetes.io/role/elb" = "1"
+        } -> null
+      - tags_all                                       = {
+          - "Environment"            = "dev"
+          - "ManagedBy"              = "Terraform"
+          - "Name"                   = "posturesec-eks-vpc-public-us-east-1b"
+          - "Project"                = "PostureSec"
+          - "kubernetes.io/role/elb" = "1"
+        } -> null
+      - vpc_id                                         = "vpc-0338a2fa0b810d71d" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # module.vpc.aws_subnet.public[2] will be destroyed
+  - resource "aws_subnet" "public" {
+      - arn                                            = "arn:aws:ec2:us-east-1:955685857950:subnet/subnet-047ff4cffdfbf6ab8" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1c" -> null
+      - availability_zone_id                           = "use1-az4" -> null
+      - cidr_block                                     = "10.0.50.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-047ff4cffdfbf6ab8" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = false -> null
+      - owner_id                                       = "955685857950" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name"                   = "posturesec-eks-vpc-public-us-east-1c"
+          - "kubernetes.io/role/elb" = "1"
+        } -> null
+      - tags_all                                       = {
+          - "Environment"            = "dev"
+          - "ManagedBy"              = "Terraform"
+          - "Name"                   = "posturesec-eks-vpc-public-us-east-1c"
+          - "Project"                = "PostureSec"
+          - "kubernetes.io/role/elb" = "1"
+        } -> null
+      - vpc_id                                         = "vpc-0338a2fa0b810d71d" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # module.vpc.aws_vpc.this[0] will be destroyed
+  - resource "aws_vpc" "this" {
+      - arn                                  = "arn:aws:ec2:us-east-1:955685857950:vpc/vpc-0338a2fa0b810d71d" -> null
+      - assign_generated_ipv6_cidr_block     = false -> null
+      - cidr_block                           = "10.0.0.0/16" -> null
+      - default_network_acl_id               = "acl-05dad237b45f16ea8" -> null
+      - default_route_table_id               = "rtb-0cfa3257c9cfbcd15" -> null
+      - default_security_group_id            = "sg-006385651ec4f6585" -> null
+      - dhcp_options_id                      = "dopt-02756d4ae76ad4335" -> null
+      - enable_dns_hostnames                 = true -> null
+      - enable_dns_support                   = true -> null
+      - enable_network_address_usage_metrics = false -> null
+      - id                                   = "vpc-0338a2fa0b810d71d" -> null
+      - instance_tenancy                     = "default" -> null
+      - ipv6_netmask_length                  = 0 -> null
+      - main_route_table_id                  = "rtb-0cfa3257c9cfbcd15" -> null
+      - owner_id                             = "955685857950" -> null
+      - tags                                 = {
+          - "Name" = "posturesec-eks-vpc"
+        } -> null
+      - tags_all                             = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-vpc"
+          - "Project"     = "PostureSec"
+        } -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0] will be destroyed
+  - resource "aws_eks_node_group" "this" {
+      - ami_type               = "AL2023_x86_64_STANDARD" -> null
+      - arn                    = "arn:aws:eks:us-east-1:955685857950:nodegroup/posturesec-eks/posturesec-eks-ng-default-20261202185045310500000005/e4d11c0c-25ce-db84-9905-cf8643e38101" -> null
+      - capacity_type          = "ON_DEMAND" -> null
+      - cluster_name           = "posturesec-eks" -> null
+      - disk_size              = 0 -> null
+      - id                     = "posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005" -> null
+      - instance_types         = [
+          - "t3.medium",
+        ] -> null
+      - labels                 = {
+          - "role" = "general"
+        } -> null
+      - node_group_name        = "posturesec-eks-ng-default-20261202185045310500000005" -> null
+      - node_group_name_prefix = "posturesec-eks-ng-default-" -> null
+      - node_role_arn          = "arn:aws:iam::955685857950:role/posturesec-eks-ng-2026120218292940610000000f" -> null
+      - release_version        = "1.32.13-20261119" -> null
+      - resources              = [
+          - {
+              - autoscaling_groups              = [
+                  - {
+                      - name = "eks-posturesec-eks-ng-default-20261202185045310500000005-e4d11c0c-25ce-db84-9905-cf8643e38101"
+                    },
+                ]
+                # (1 unchanged attribute hidden)
+            },
+        ] -> null
+      - status                 = "ACTIVE" -> null
+      - subnet_ids             = [
+          - "subnet-028cdb7b62b8df8e0",
+          - "subnet-02f687ae507aaa4c5",
+          - "subnet-0f12e43df4358d700",
+        ] -> null
+      - tags                   = {
+          - "Name" = "posturesec-eks-ng-default"
+        } -> null
+      - tags_all               = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-ng-default"
+          - "Project"     = "PostureSec"
+        } -> null
+      - version                = "1.32" -> null
+
+      - launch_template {
+          - id      = "lt-0bcaf4a2aa9153af1" -> null
+          - name    = "default-20261202185037875500000003" -> null
+          - version = "1" -> null
+        }
+
+      - scaling_config {
+          - desired_size = 2 -> null
+          - max_size     = 4 -> null
+          - min_size     = 2 -> null
+        }
+
+      - timeouts {}
+
+      - update_config {
+          - max_unavailable            = 0 -> null
+          - max_unavailable_percentage = 33 -> null
+        }
+    }
+
+  # module.eks.module.eks_managed_node_group["default"].aws_iam_role.this[0] will be destroyed
+  - resource "aws_iam_role" "this" {
+      - arn                   = "arn:aws:iam::955685857950:role/posturesec-eks-ng-2026120218292940610000000f" -> null
+      - assume_role_policy    = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "sts:AssumeRole"
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - Service = "ec2.amazonaws.com"
+                        }
+                      - Sid       = "EKSNodeAssumeRole"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - create_date           = "2026-12-02T18:29:30Z" -> null
+      - description           = "EKS managed node group IAM role" -> null
+      - force_detach_policies = true -> null
+      - id                    = "posturesec-eks-ng-2026120218292940610000000f" -> null
+      - managed_policy_arns   = [
+          - "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly",
+          - "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy",
+          - "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy",
+        ] -> null
+      - max_session_duration  = 3600 -> null
+      - name                  = "posturesec-eks-ng-2026120218292940610000000f" -> null
+      - name_prefix           = "posturesec-eks-ng-" -> null
+      - path                  = "/" -> null
+      - permissions_boundary  = "arn:aws:iam::955685857950:policy/posturesec-workload-boundary" -> null
+      - tags                  = {
+          - "Name" = "posturesec-eks-ng-default"
+        } -> null
+      - tags_all              = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-ng-default"
+          - "Project"     = "PostureSec"
+        } -> null
+      - unique_id             = "AROA55A2Q5KPPS5LTRUU3" -> null
+    }
+
+  # module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEC2ContainerRegistryReadOnly"] will be destroyed
+  - resource "aws_iam_role_policy_attachment" "this" {
+      - id         = "posturesec-eks-ng-2026120218292940610000000f-20261202182930513500000010" -> null
+      - policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly" -> null
+      - role       = "posturesec-eks-ng-2026120218292940610000000f" -> null
+    }
+
+  # module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEKSWorkerNodePolicy"] will be destroyed
+  - resource "aws_iam_role_policy_attachment" "this" {
+      - id         = "posturesec-eks-ng-2026120218292940610000000f-20261202182930743700000011" -> null
+      - policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy" -> null
+      - role       = "posturesec-eks-ng-2026120218292940610000000f" -> null
+    }
+
+  # module.eks.module.eks_managed_node_group["default"].aws_iam_role_policy_attachment.this["AmazonEKS_CNI_Policy"] will be destroyed
+  - resource "aws_iam_role_policy_attachment" "this" {
+      - id         = "posturesec-eks-ng-2026120218292940610000000f-20261202182930990800000012" -> null
+      - policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy" -> null
+      - role       = "posturesec-eks-ng-2026120218292940610000000f" -> null
+    }
+
+  # module.eks.module.eks_managed_node_group["default"].aws_launch_template.this[0] will be destroyed
+  - resource "aws_launch_template" "this" {
+      - arn                                  = "arn:aws:ec2:us-east-1:955685857950:launch-template/lt-0bcaf4a2aa9153af1" -> null
+      - default_version                      = 1 -> null
+      - description                          = "Custom launch template for posturesec-eks-ng-default EKS managed node group" -> null
+      - disable_api_stop                     = false -> null
+      - disable_api_termination              = false -> null
+      - id                                   = "lt-0bcaf4a2aa9153af1" -> null
+      - latest_version                       = 1 -> null
+      - name                                 = "default-20261202185037875500000003" -> null
+      - name_prefix                          = "default-" -> null
+      - security_group_names                 = [] -> null
+      - tags                                 = {
+          - "Name" = "posturesec-eks-ng-default"
+        } -> null
+      - tags_all                             = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "Terraform"
+          - "Name"        = "posturesec-eks-ng-default"
+          - "Project"     = "PostureSec"
+        } -> null
+      - update_default_version               = true -> null
+      - vpc_security_group_ids               = [
+          - "sg-0a81a0c83c6d830fc",
+        ] -> null
+        # (8 unchanged attributes hidden)
+
+      - block_device_mappings {
+          - device_name  = "/dev/xvda" -> null
+            # (2 unchanged attributes hidden)
+
+          - ebs {
+              - delete_on_termination      = "true" -> null
+              - encrypted                  = "true" -> null
+              - iops                       = 0 -> null
+              - kms_key_id                 = "arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61" -> null
+              - throughput                 = 0 -> null
+              - volume_initialization_rate = 0 -> null
+              - volume_size                = 20 -> null
+              - volume_type                = "gp3" -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+
+      - metadata_options {
+          - http_endpoint               = "enabled" -> null
+          - http_put_response_hop_limit = 2 -> null
+          - http_tokens                 = "required" -> null
+            # (2 unchanged attributes hidden)
+        }
+
+      - monitoring {
+          - enabled = true -> null
+        }
+
+      - tag_specifications {
+          - resource_type = "instance" -> null
+          - tags          = {
+              - "Name" = "posturesec-eks-ng-default"
+            } -> null
+        }
+      - tag_specifications {
+          - resource_type = "network-interface" -> null
+          - tags          = {
+              - "Name" = "posturesec-eks-ng-default"
+            } -> null
+        }
+      - tag_specifications {
+          - resource_type = "volume" -> null
+          - tags          = {
+              - "Name" = "posturesec-eks-ng-default"
+            } -> null
+        }
+    }
+
+  # module.eks.module.kms.aws_kms_alias.this["cluster"] will be destroyed
+  - resource "aws_kms_alias" "this" {
+      - arn            = "arn:aws:kms:us-east-1:955685857950:alias/eks/posturesec-eks" -> null
+      - id             = "alias/eks/posturesec-eks" -> null
+      - name           = "alias/eks/posturesec-eks" -> null
+      - target_key_arn = "arn:aws:kms:us-east-1:955685857950:key/00fd8f5f-94db-4a1e-bb09-18b3ac712c3f" -> null
+      - target_key_id  = "00fd8f5f-94db-4a1e-bb09-18b3ac712c3f" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.eks.module.kms.aws_kms_key.this[0] will be destroyed
+  - resource "aws_kms_key" "this" {
+      - arn                                = "arn:aws:kms:us-east-1:955685857950:key/00fd8f5f-94db-4a1e-bb09-18b3ac712c3f" -> null
+      - bypass_policy_lockout_safety_check = false -> null
+      - customer_master_key_spec           = "SYMMETRIC_DEFAULT" -> null
+      - description                        = "posturesec-eks cluster encryption key" -> null
+      - enable_key_rotation                = true -> null
+      - id                                 = "00fd8f5f-94db-4a1e-bb09-18b3ac712c3f" -> null
+      - is_enabled                         = true -> null
+      - key_id                             = "00fd8f5f-94db-4a1e-bb09-18b3ac712c3f" -> null
+      - key_usage                          = "ENCRYPT_DECRYPT" -> null
+      - multi_region                       = false -> null
+      - policy                             = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action    = "kms:*"
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:root"
+                        }
+                      - Resource  = "*"
+                      - Sid       = "Default"
+                    },
+                  - {
+                      - Action    = [
+                          - "kms:Update*",
+                          - "kms:UntagResource",
+                          - "kms:TagResource",
+                          - "kms:ScheduleKeyDeletion",
+                          - "kms:Revoke*",
+                          - "kms:ReplicateKey",
+                          - "kms:Put*",
+                          - "kms:List*",
+                          - "kms:ImportKeyMaterial",
+                          - "kms:Get*",
+                          - "kms:Enable*",
+                          - "kms:Disable*",
+                          - "kms:Describe*",
+                          - "kms:Delete*",
+                          - "kms:Create*",
+                          - "kms:CancelKeyDeletion",
+                        ]
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab"
+                        }
+                      - Resource  = "*"
+                      - Sid       = "KeyAdministration"
+                    },
+                  - {
+                      - Action    = [
+                          - "kms:ReEncrypt*",
+                          - "kms:GenerateDataKey*",
+                          - "kms:Encrypt",
+                          - "kms:DescribeKey",
+                          - "kms:Decrypt",
+                        ]
+                      - Effect    = "Allow"
+                      - Principal = {
+                          - AWS = "arn:aws:iam::955685857950:role/posturesec-eks-cluster-20261202182807230700000001"
+                        }
+                      - Resource  = "*"
+                      - Sid       = "KeyUsage"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - rotation_period_in_days            = 365 -> null
+      - tags                               = {
+          - "terraform-aws-modules" = "eks"
+        } -> null
+      - tags_all                           = {
+          - "Environment"           = "dev"
+          - "ManagedBy"             = "Terraform"
+          - "Project"               = "PostureSec"
+          - "terraform-aws-modules" = "eks"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # module.eks.module.eks_managed_node_group["default"].module.user_data.null_resource.validate_cluster_service_cidr will be destroyed
+  - resource "null_resource" "validate_cluster_service_cidr" {
+      - id = "4920834571163418319" -> null
+    }
+
+Plan: 0 to add, 0 to change, 83 to destroy.
+
+Warning: Resource targeting is in effect
+
+You are creating a plan with the -target option, which means that the result
+of this plan may not represent all of the changes requested by the current
+configuration.
+
+The -target option is not for routine use, and is provided only for
+exceptional situations such as recovering from errors or mistakes, or when
+Terraform specifically suggests to use it as part of an error message.
+Releasing state lock. This may take a few moments...

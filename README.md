@@ -143,7 +143,7 @@ docker compose ps          # wait until the db container reports "healthy"
 **Option B — a local PostgreSQL install.** Create the role and database by hand:
 
 ```bash
-psql -U postgres -c "CREATE ROLE posturesec_user WITH LOGIN PASSWORD 'posturesec_pass_2026';"
+psql -U postgres -c "CREATE ROLE posturesec_user WITH LOGIN PASSWORD '<choose-a-strong-password>';"
 psql -U postgres -c "CREATE DATABASE posturesec_db OWNER posturesec_user;"
 ```
 

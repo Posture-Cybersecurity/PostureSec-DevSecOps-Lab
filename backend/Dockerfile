@@ -1,17 +1,26 @@
 # ---- Build stage ----
-FROM node:20-alpine AS build
+# Node 24 (active LTS); Node 20 is end-of-life and its image no longer gets OS fixes.
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm ci --only=production && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force
 
 # ---- Production stage ----
-FROM node:20-alpine AS production
+FROM node:24-alpine AS production
+
+# Security: pick up Alpine fixes newer than the base image, and drop the package
+# managers — the runtime only runs `node`, and the bundled npm CLI (tar,
+# cross-spawn, sigstore, ...) is the bulk of the image's HIGH/CRITICAL findings.
+RUN apk --no-cache upgrade && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 # Security: run as non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 # Security: remove unnecessary packages
-RUN apk --no-cache add dumb-init=1.2.5-r3
+RUN apk --no-cache add dumb-init=1.2.5-r4
 
 WORKDIR /app
 
