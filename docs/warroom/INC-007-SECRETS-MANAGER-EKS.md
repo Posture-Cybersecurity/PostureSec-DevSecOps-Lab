@@ -16,7 +16,7 @@ IAM role posturesec-eks-eso-reader  <──┘  IRSA: trusts ONLY system:service
         ▲ AssumeRoleWithWebIdentity (token ESO requests for that SA)
 External Secrets Operator 2.15.0 (controller: no AWS permissions)
         │ SecretStore aws-secrets-manager (namespace posturesec)
-        ├─ ExternalSecret posturesec-db-secret ─> Secret posturesec-db-secret ─> db envFrom, backend secretKeyRef
+        ├─ ExternalSecret posturesec-db-secret ─> Secret posturesec-db-secret ─> files: db POSTGRES_*_FILE, backend /app/.env (since 2026-12-08)
         └─ ExternalSecret ghcr-secret          ─> Secret ghcr-secret (dockerconfigjson) ─> imagePullSecrets
 ```
 
