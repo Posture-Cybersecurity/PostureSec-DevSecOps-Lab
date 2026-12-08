@@ -70,8 +70,10 @@ def check(wf):
             if FAIL_OPEN.search(run):
                 v.append(f"{where}: fail-open shell (`|| true` / `set +e`)")
             body = run + str(step.get("with", ""))
-            if SOFT_FAIL.search(body) and "report-only" not in (step.get("name") or ""):
-                v.append(f"{where}: soft-fail outside a step labelled report-only")
+            if SOFT_FAIL.search(body):
+                v.append(f"{where}: soft-fail (a scan that cannot fail is not a gate)")
+            if re.search(r"\|\s*tee\b", run) and "set -o pipefail" not in run:
+                v.append(f"{where}: `| tee` without `set -o pipefail` hides the scanner's exit code")
             uses = step.get("uses")
             if uses and not uses.startswith(("./", "docker://")) and not PINNED.match(uses):
                 v.append(f"{where}: action not pinned to a full commit SHA: {uses}")
@@ -80,6 +82,10 @@ def check(wf):
                     v.append(f"{where}: pr-summary must never check out PR code")
                 elif name != "update-manifest" and (step.get("with") or {}).get("persist-credentials") is not False:
                     v.append(f"{where}: checkout must set persist-credentials: false")
+
+    for fw in ("terraform", "kubernetes"):
+        if not any(f"--framework {fw}" in (s.get("run") or "") for s in jobs["iac-scan"].get("steps", [])):
+            v.append(f"iac-scan: no Checkov gate for {fw}")
 
     for g in GATES:
         if _needs(jobs[g]):
@@ -115,6 +121,9 @@ def mutations(wf):
         ("step-level continue-on-error", m(lambda w: j(w)["image-scan"]["steps"][3].__setitem__("continue-on-error", True))),
         ("`|| true` on the Checkov gate", m(lambda w: j(w)["iac-scan"]["steps"][1].__setitem__("run", j(w)["iac-scan"]["steps"][1]["run"] + " || true"))),
         ("soft-fail on the Terraform gate", m(lambda w: j(w)["iac-scan"]["steps"][1].__setitem__("run", j(w)["iac-scan"]["steps"][1]["run"] + " --soft-fail"))),
+        ("soft-fail on the Kubernetes gate", m(lambda w: j(w)["iac-scan"]["steps"][2].__setitem__("run", j(w)["iac-scan"]["steps"][2]["run"] + " --soft-fail"))),
+        ("Kubernetes scan removed", m(lambda w: j(w)["iac-scan"]["steps"].pop(2))),
+        ("pipefail dropped before `| tee`", m(lambda w: j(w)["iac-scan"]["steps"][2].__setitem__("run", j(w)["iac-scan"]["steps"][2]["run"].replace("set -o pipefail", "")))),
         ("serial gate chain (sca needs dockerfile-lint)", m(lambda w: j(w)["sca"].__setitem__("needs", "dockerfile-lint"))),
         ("gate dropped from the aggregator", m(lambda w: j(w)["security-gates"].__setitem__("needs", sorted(GATES - {"sca"})))),
         ("aggregator can be skipped into a pass", m(lambda w: j(w)["security-gates"].pop("if"))),

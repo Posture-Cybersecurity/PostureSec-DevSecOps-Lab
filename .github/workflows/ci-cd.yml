@@ -178,14 +178,13 @@ jobs:
           docker run --rm -v "$PWD/terraform:/tf" "$CHECKOV_IMAGE" \
             -d /tf --framework terraform --skip-check CKV_AWS_39,CKV_AWS_58 \
             --compact | tee checkov-terraform.txt
-      # NOT a gate: Kubernetes hardening findings are printed and uploaded for
-      # triage (tracked as deferred work in docs/warroom/INC-007-REMEDIATION.md).
-      # Excluded from `security-gates` on purpose and labelled as such.
-      - name: Checkov on Kubernetes manifests (report-only, not a gate)
+      # Runs even if the Terraform scan failed, so one run reports both; either failure fails the job.
+      - name: Checkov on Kubernetes manifests (gate)
         if: always()
         run: |
+          set -o pipefail
           docker run --rm -v "$PWD/k8s:/k8s" "$CHECKOV_IMAGE" \
-            -d /k8s --framework kubernetes --compact --soft-fail | tee checkov-k8s.txt
+            -d /k8s --framework kubernetes --compact | tee checkov-k8s.txt
       - name: Upload IaC reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
