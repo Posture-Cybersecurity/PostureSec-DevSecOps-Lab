@@ -16,6 +16,9 @@ const pool = new Pool({
 async function initDB() {
   const client = await pool.connect();
   try {
+    await client.query('BEGIN');
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('posturesec:init-db'))");
+
     await client.query(`
       CREATE TABLE IF NOT EXISTS posts (
         id SERIAL PRIMARY KEY,
@@ -77,7 +80,11 @@ async function initDB() {
         ADD COLUMN IF NOT EXISTS owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
     `);
 
+    await client.query('COMMIT');
     console.log('✅ Database tables initialized');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
   } finally {
     client.release();
   }

@@ -9,10 +9,10 @@ terraform {
   }
 
   backend "s3" {
-    bucket         = "posturesec-tfstate-637551066935"
+    bucket         = "crashtestmax"
     key            = "eks/terraform.tfstate"
     region         = "eu-west-2"
-    dynamodb_table = "posturesec-tf-lock"
+    dynamodb_table = "posturesec-tf-max-lock"
     encrypt        = true
   }
 }
