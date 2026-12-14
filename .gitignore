@@ -4,11 +4,15 @@ dist/
 *.log
 
 # Terraform
+**/.terraform/
 terraform/.terraform/
 terraform/*.tfstate
 terraform/*.tfstate.backup
 terraform/.terraform.lock.hcl
 terraform/crash.log
+*.tfstate
+*.tfstate.*
+*.tfplan
 
 # Docker
 *.tar
@@ -18,3 +22,6 @@ k8s/ghcr-secret.yaml
 # OS
 .DS_Store
 Thumbs.db
+
+# Saved Terraform plan binaries
+**/tfplan.bin

@@ -8,14 +8,13 @@ terraform {
     }
   }
 
-  # Uncomment and configure for remote state
-   backend "s3" {
-     bucket         = "posturesec-terraform-state"
-     key            = "eks/terraform.tfstate"
-     region         = "us-east-1"
-     dynamodb_table = "posturesec-tf-lock"
-     encrypt        = true
-   }
+  backend "s3" {
+    bucket         = "crashtestmax"
+    key            = "eks/terraform.tfstate"
+    region         = "eu-west-2"
+    dynamodb_table = "posturesec-tf-max-lock"
+    encrypt        = true
+  }
 }
 
 provider "aws" {

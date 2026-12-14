@@ -1,4 +1,4 @@
-aws_region      = "us-east-1"
+aws_region      = "eu-west-2"
 environment     = "dev"
 cluster_name    = "posturesec-eks"
 cluster_version = "1.32"
