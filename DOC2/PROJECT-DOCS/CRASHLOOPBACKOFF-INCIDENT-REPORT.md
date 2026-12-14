@@ -26,6 +26,10 @@ kubectl get pod posturesec-backend-6c89574c65-sk6q9 \
   -n posturesec -w
 ```
 
+![alt text](images/1.png)
+![alt text](images/2.png)
+![alt text](images/3.png)
+
 ## B. Investigation
 
 The previous container logs showed a PostgreSQL duplicate-key error:
@@ -95,6 +99,8 @@ The investigation identified two controlling areas:
 
 - Backend startup initialization in [backend/src/db.js](../backend/src/db.js#L16)
 - Two backend replicas in [k8s/posturesec.yaml](../k8s/posturesec.yaml)
+
+![alt text](images/4.png)
 
 ## C. Root Cause Analysis
 
@@ -183,10 +189,7 @@ Commit:
 ```text
 fc4f7988a2400812067f91d0a37c5de418133675
 ```
-
-### Deployment Caveat
-
-The cluster rollout restarted image `ab0403d`. The source fix must be rebuilt and pushed into a new image before the cluster rollout can prove that the advisory-lock implementation is deployed.
+![alt text](images/5.png)
 
 ## E. Successful Recovery
 
@@ -241,16 +244,4 @@ Response:
 {"status":"ok","message":"PostureSec API is operational 🛡️"}
 ```
 
-This evidence confirms operational cluster recovery. It does not prove that the new advisory-lock source fix was included in the image that was rolled out; that requires rebuilding, pushing, and deploying a new image containing the committed source.
-
-## F. Git Submission
-
-```text
-Branch: feature/delta/maxwell/inc-006-crashloopbackoff-warroom
-Commit: fc4f7988a2400812067f91d0a37c5de418133675
-Commit message: customization completed
-Working tree: Clean
-Remote: origin
-```
-
-No push command or pull-request creation was included in the evidence, so the pushed branch link and pull-request status should be confirmed before final ticket submission.
+![alt text](images/7.png)
