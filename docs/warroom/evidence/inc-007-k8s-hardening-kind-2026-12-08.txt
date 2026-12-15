@@ -1,0 +1,52 @@
+# INC-007 k8s hardening: runtime test on kind (kindest/node v1.37.0), 2026-12-08
+# Test copy only: images built locally from this branch (GHCR images are private), StorageClass -> rancher.io/local-path,
+# namespace labelled pod-security.kubernetes.io/enforce=restricted. Run 4 (after the startupProbe fix, fresh DB volume).
+
+namespace/posturesec unchanged
+namespace/posturesec not labeled
+storageclass.storage.k8s.io/posturesec-ebs-sc unchanged
+persistentvolumeclaim/posturesec-db-pvc unchanged
+deployment.apps/posturesec-db unchanged
+service/posturesec-db unchanged
+deployment.apps/posturesec-backend unchanged
+service/posturesec-backend unchanged
+deployment.apps/posturesec-frontend unchanged
+service/posturesec-frontend unchanged
+networkpolicy.networking.k8s.io/posturesec-db-allow-backend-only unchanged
+networkpolicy.networking.k8s.io/posturesec-backend-allow-frontend-only unchanged
+networkpolicy.networking.k8s.io/posturesec-frontend-allow-http-only unchanged
+deployment "posturesec-db" successfully rolled out
+deployment "posturesec-backend" successfully rolled out
+deployment "posturesec-frontend" successfully rolled out
+== pods
+NAME                                   READY   STATUS    RESTARTS   AGE     IP            NODE                           NOMINATED NODE   READINESS GATES
+posturesec-backend-6f9cc54d5-7dp4k     1/1     Running   0          2m39s   10.244.0.14   psec-hardening-control-plane   <none>           <none>
+posturesec-backend-6f9cc54d5-hntdp     1/1     Running   0          2m14s   10.244.0.15   psec-hardening-control-plane   <none>           <none>
+posturesec-db-5d54557cb5-svk2c         1/1     Running   0          3m51s   10.244.0.13   psec-hardening-control-plane   <none>           <none>
+posturesec-frontend-5fbf545d76-mghmm   1/1     Running   0          22m     10.244.0.8    psec-hardening-control-plane   <none>           <none>
+posturesec-frontend-5fbf545d76-nrk6l   1/1     Running   0          22m     10.244.0.9    psec-hardening-control-plane   <none>           <none>
+== identity per container
+posturesec-db: uid=10001 gid=10001 groups=10001
+posturesec-db rootfs write: touch: /probe: Read-only file system
+posturesec-backend: uid=10001 gid=10001 groups=10001
+posturesec-backend rootfs write: touch: /probe: Read-only file system
+posturesec-frontend: uid=10001 gid=10001 groups=10001
+posturesec-frontend rootfs write: touch: /probe: Read-only file system
+== backend -> db through the frontend proxy
+{"status":"ok","message":"PostureSec API is operational 🛡️"}
+[]
+== frontend page
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:image/svg+xml
+== db restart keeps PGDATA usable
+pod "posturesec-db-5d54557cb5-svk2c" deleted
+Waiting for deployment "posturesec-db" rollout to finish: 0 of 1 updated replicas are available...
+deployment "posturesec-db" successfully rolled out
+700 UNKNOWN:UNKNOWN /var/lib/postgresql/data/pgdata
+/run/postgresql:5432 - accepting connections
+[]
+== env vars carry no DB password (secret is a file only)
+0

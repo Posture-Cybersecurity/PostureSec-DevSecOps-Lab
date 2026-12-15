@@ -7,6 +7,7 @@ dist/
 terraform/.terraform/
 terraform/*.tfstate
 terraform/*.tfstate.backup
+terraform/*.tfplan
 terraform/.terraform.lock.hcl
 terraform/crash.log
 
@@ -14,7 +15,10 @@ terraform/crash.log
 *.tar
 k8s/dockerhub-secret.yaml
 k8s/ghcr-secret.yaml
+k8s/posturesec-db-secret.yaml
+argocd/repo-secret.yaml
 
 # OS
 .DS_Store
 Thumbs.db
+__pycache__/

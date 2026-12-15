@@ -16,7 +16,7 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Database credentials (must match PostgreSQL setup below and backend/.env)
 DB_USER="posturesec_user"
-DB_PASSWORD="posturesec_pass_2026"
+DB_PASSWORD="${DB_PASSWORD:?export DB_PASSWORD (a new strong password) before running setup.sh}"
 DB_NAME="posturesec_db"
 
 echo "🛡️  Setting up PostureSec Platform..."

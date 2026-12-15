@@ -1,0 +1,193 @@
+caller: 955685857950	arn:aws:iam::955685857950:root
+plan sha256: 7911ffeac16fa52b1fce328ac5a595f8880fa91bcb70b4d65f0c771503db38d8 (reviewed 7911ffeac16fa52b1fce328ac5a595f8880fa91bcb70b4d65f0c771503db38d8)
+module.eks.aws_cloudwatch_log_group.this[0]: Creating...
+module.eks.aws_cloudwatch_log_group.this[0]: Creation complete after 1s [id=/aws/eks/posturesec-eks/cluster]
+module.eks.aws_eks_cluster.this[0]: Creating...
+module.eks.aws_eks_cluster.this[0]: Still creating... [10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [1m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [1m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [1m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [1m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [1m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [1m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [2m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [2m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [2m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [2m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [2m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [2m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [3m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [3m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [3m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [3m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [3m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [3m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [4m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [4m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [4m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [4m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [4m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [4m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [5m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [5m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [5m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [5m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [5m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [5m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [6m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [6m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [6m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [6m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [6m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [6m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [7m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [7m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [7m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [7m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [7m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [7m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [8m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [8m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [8m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [8m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [8m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [8m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [9m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [9m10s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [9m20s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [9m30s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [9m40s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [9m50s elapsed]
+module.eks.aws_eks_cluster.this[0]: Still creating... [10m0s elapsed]
+module.eks.aws_eks_cluster.this[0]: Creation complete after 10m6s [id=posturesec-eks]
+module.eks.data.aws_eks_addon_version.this["vpc-cni"]: Reading...
+module.eks.data.tls_certificate.this[0]: Reading...
+module.eks.data.aws_eks_addon_version.this["kube-proxy"]: Reading...
+module.eks.data.aws_eks_addon_version.this["coredns"]: Reading...
+module.eks.aws_eks_access_entry.this["root"]: Creating...
+module.eks.aws_eks_access_entry.this["deployer"]: Creating...
+module.eks.time_sleep.this[0]: Creating...
+module.eks.data.aws_eks_addon_version.this["coredns"]: Read complete after 1s [id=coredns]
+module.eks.data.aws_eks_addon_version.this["vpc-cni"]: Read complete after 1s [id=vpc-cni]
+module.eks.data.aws_eks_addon_version.this["kube-proxy"]: Read complete after 1s [id=kube-proxy]
+module.eks.data.tls_certificate.this[0]: Read complete after 1s [id=b1b539daa206035ae3c3e28288b0681fa1b462f3]
+module.eks.aws_iam_openid_connect_provider.oidc_provider[0]: Creating...
+module.eks.aws_eks_access_entry.this["deployer"]: Creation complete after 1s [id=posturesec-eks:arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab]
+module.eks.aws_eks_access_entry.this["root"]: Creation complete after 1s [id=posturesec-eks:arn:aws:iam::955685857950:root]
+module.eks.aws_eks_access_policy_association.this["deployer_admin"]: Creating...
+module.eks.aws_eks_access_policy_association.this["root_admin"]: Creating...
+module.eks.aws_iam_openid_connect_provider.oidc_provider[0]: Creation complete after 1s [id=arn:aws:iam::955685857950:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/0BF99DD3C3420FB8410BE7A595450936]
+data.aws_iam_policy_document.eso_reader_assume: Reading...
+data.aws_iam_policy_document.ebs_csi_assume: Reading...
+data.aws_iam_policy_document.ebs_csi_assume: Read complete after 0s [id=3933784193]
+data.aws_iam_policy_document.eso_reader_assume: Read complete after 0s [id=1997709405]
+aws_iam_role.ebs_csi: Creating...
+aws_iam_role.eso_reader: Creating...
+module.eks.aws_eks_access_policy_association.this["deployer_admin"]: Creation complete after 1s [id=posturesec-eks#arn:aws:iam::955685857950:role/posturesec-tf-deployer-lab#arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy]
+module.eks.aws_eks_access_policy_association.this["root_admin"]: Creation complete after 2s [id=posturesec-eks#arn:aws:iam::955685857950:root#arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy]
+aws_iam_role.eso_reader: Creation complete after 1s [id=posturesec-eks-eso-reader]
+aws_iam_role_policy.eso_reader: Creating...
+aws_iam_role.ebs_csi: Creation complete after 1s [id=posturesec-eks-ebs-csi]
+aws_iam_role_policy_attachment.ebs_csi: Creating...
+aws_iam_role_policy_attachment.ebs_csi: Creation complete after 1s [id=posturesec-eks-ebs-csi-20261202185009428200000001]
+aws_eks_addon.ebs_csi: Creating...
+aws_iam_role_policy.eso_reader: Creation complete after 1s [id=posturesec-eks-eso-reader:read-posture-dev-secrets]
+module.eks.time_sleep.this[0]: Still creating... [10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [10s elapsed]
+module.eks.time_sleep.this[0]: Still creating... [20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [20s elapsed]
+module.eks.time_sleep.this[0]: Still creating... [30s elapsed]
+module.eks.time_sleep.this[0]: Creation complete after 30s [id=2026-12-02T18:50:36Z]
+module.eks.module.eks_managed_node_group["default"].module.user_data.null_resource.validate_cluster_service_cidr: Creating...
+module.eks.module.eks_managed_node_group["default"].module.user_data.null_resource.validate_cluster_service_cidr: Creation complete after 0s [id=4920834571163418319]
+module.eks.module.eks_managed_node_group["default"].aws_launch_template.this[0]: Creating...
+aws_eks_addon.ebs_csi: Still creating... [30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_launch_template.this[0]: Creation complete after 7s [id=lt-0bcaf4a2aa9153af1]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Creating...
+aws_eks_addon.ebs_csi: Still creating... [40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [1m0s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [30s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [1m10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [40s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [1m20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [50s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [1m30s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [1m0s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [1m40s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [1m10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [1m50s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [1m20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [2m0s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [1m30s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [2m10s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Still creating... [1m40s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [2m20s elapsed]
+module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]: Creation complete after 1m50s [id=posturesec-eks:posturesec-eks-ng-default-20261202185045310500000005]
+module.eks.aws_eks_addon.this["coredns"]: Creating...
+module.eks.aws_eks_addon.this["kube-proxy"]: Creating...
+module.eks.aws_eks_addon.this["vpc-cni"]: Creating...
+aws_eks_addon.ebs_csi: Still creating... [2m30s elapsed]
+module.eks.aws_eks_addon.this["kube-proxy"]: Creation complete after 9s [id=posturesec-eks:kube-proxy]
+module.eks.aws_eks_addon.this["vpc-cni"]: Still creating... [10s elapsed]
+module.eks.aws_eks_addon.this["coredns"]: Still creating... [10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [2m40s elapsed]
+module.eks.aws_eks_addon.this["coredns"]: Creation complete after 16s [id=posturesec-eks:coredns]
+module.eks.aws_eks_addon.this["vpc-cni"]: Still creating... [20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [2m50s elapsed]
+module.eks.aws_eks_addon.this["vpc-cni"]: Still creating... [30s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [3m0s elapsed]
+module.eks.aws_eks_addon.this["vpc-cni"]: Still creating... [40s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [3m10s elapsed]
+module.eks.aws_eks_addon.this["vpc-cni"]: Creation complete after 47s [id=posturesec-eks:vpc-cni]
+aws_eks_addon.ebs_csi: Still creating... [3m20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [3m30s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [3m40s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [3m50s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [4m0s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [4m10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [4m20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [4m30s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [4m40s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [4m50s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [5m0s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [5m10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [5m20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [5m30s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [5m40s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [5m50s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [6m0s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [6m10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [6m20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [6m30s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [6m40s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [6m50s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [7m0s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [7m10s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [7m20s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [7m30s elapsed]
+aws_eks_addon.ebs_csi: Still creating... [7m40s elapsed]
+aws_eks_addon.ebs_csi: Creation complete after 7m49s [id=posturesec-eks:aws-ebs-csi-driver]
+
+Apply complete! Resources: 19 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+cluster_certificate_authority = <sensitive>
+cluster_endpoint = "https://0BF99DD3C3420FB8410BE7A595450936.gr7.us-east-1.eks.amazonaws.com"
+cluster_name = "posturesec-eks"
+eso_reader_role_arn = "arn:aws:iam::955685857950:role/posturesec-eks-eso-reader"
+region = "us-east-1"
+runtime_secret_arns = {
+  "database" = "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/database-Y7mbzk"
+  "ghcr" = "arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/ghcr-Vd1Fwn"
+}
+secrets_kms_key_arn = "arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a"
+vpc_id = "vpc-0338a2fa0b810d71d"
+APPLY EXIT 0

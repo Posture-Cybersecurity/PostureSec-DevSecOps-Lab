@@ -1,0 +1,189 @@
+INC-007 Phase A teardown record, account 955685857950, us-east-1. All times UTC.
+Owner approval: Phase A (A1, A2, A3), plan sha256 33d810f4de95ec0cd967bbd58050f3e8ceb4840646d1f2c666517db8eb70455c.
+Identity: root under the lab exception (profile posturesec-deployer). No secret value was read or printed.
+
+== A1  2026-12-03 12:57:12 -> 12:58:14  (kubectl --context inc007-posturesec-eks; output transcribed from the session)
+Before: Applications posturesec and external-secrets Synced/Healthy, finalizer resources-finalizer.argocd.argoproj.io on both.
+kubectl -n argocd delete application posturesec --wait=true --timeout=300s       -> deleted; posturesec pods 0; namespace posturesec NotFound
+kubectl -n argocd delete application external-secrets --wait=true --timeout=300s -> deleted; no pods in external-secrets
+PV pvc-247b280d-885b-4cdc-95de-7d6cbd9dcde7  reclaimPolicy Retain  phase Released  volume vol-0fe3e549108fc0653 (state available)
+
+== Pre-execution checks  2026-12-03 12:58:27
+caller 955685857950 arn:aws:iam::955685857950:root | AWS_REGION us-east-1 | profile region us-east-1 | provider allowed_account_ids ["955685857950"], region us-east-1
+terraform workspace: default | backend object eks/terraform.tfstate | managed state entries: 94
+approved plan file sha256: 33d810f4de95ec0cd967bbd58050f3e8ceb4840646d1f2c666517db8eb70455c (matches approval)
+fresh re-plan (same 15 -target addresses): Plan: 0 to add, 0 to change, 83 to destroy. (re-plan file sha256 7f51081131d45aadfa15018a175ebaa112ca7a77a4cab9afa4dd8d79a1582606, not applied)
+comparison with the approved plan: approved 83 {delete} | recheck 83 {delete} | identical address+action set: True | differences: []
+
+== A2  terraform apply -input=false -no-color inc007-destroy-phaseA.tfplan   (no -auto-approve; saved approved plan)
+see inc-007-destroy-phaseA-2026-12-03-apply.log: start 13:01:28, "Apply complete! Resources: 0 added, 0 changed, 83 destroyed.", exit 0, end 13:13:09
+(the "Applied changes may be incomplete" warning is Terraform's standard notice for any -target apply)
+
+== verify 2026-12-03T13:13:42Z account 955685857950 region us-east-1
+-- terraform state (managed):
+aws_cloudtrail.this
+aws_kms_alias.logs
+aws_kms_key.logs
+aws_kms_key_policy.logs
+aws_s3_bucket.trail
+aws_s3_bucket_lifecycle_configuration.trail
+aws_s3_bucket_ownership_controls.trail
+aws_s3_bucket_policy.trail
+aws_s3_bucket_public_access_block.trail
+aws_s3_bucket_server_side_encryption_configuration.trail
+aws_s3_bucket_versioning.trail
+managed count: 11
+-- EKS:
+clusterName: posturesec-eks
+clusters: 
+-- EC2 instances not terminated:
+-- node instances:
+i-0a8714bace57c1de6	terminated
+i-08216542433f68a20	terminated
+-- NAT:
+deleted
+-- EIPs:
+(none above = released)
+-- VPCs:
+vpc-06c1d8f16f9a287fc	True
+-- vpc-0338a2fa0b810d71d subnets/SGs/ENIs/IGW:
+  
+  
+  
+  aws: [ERROR]: An error occurred (InvalidInternetGatewayID.NotFound) when calling the DescribeInternetGateways operation: The internetGateway ID 'igw-0c86e7d5549523a9d' does not exist
+-- launch templates:
+lt-01688ce77412df8c8	default-20261127202527114900000010
+-- volumes:
+vol-013af51eceff1f916	available	10	gp3	2026-12-01T18:54:38.323000+00:00
+vol-0c34dd451a95e63d4	available	10	gp3	2026-11-28T05:10:23.521000+00:00
+vol-0cd553404c8f10b99	available	10	gp3	2026-11-28T10:42:31.225000+00:00
+vol-0fe3e549108fc0653	available	10	gp3	2026-12-02T19:05:50.820000+00:00
+-- log groups /aws/eks:
+
+aws: [ERROR]: An error occurred (InvalidParameterException) when calling the DescribeLogGroups operation: 1 validation error detected: Value at 'logGroupNamePrefix' failed to satisfy constraint: Member must satisfy regular expression pattern: [\.\-_/#A-Za-z0-9]+
+-- IAM roles posturesec*/eks*:
+posturesec-tf-deployer-lab
+-- OIDC providers:
+-- instance profiles:
+-- KMS keys:
+00fd8f5f-94db-4a1e-bb09-18b3ac712c3f	CUSTOMER	PendingDeletion	2027-01-02T14:12:57.264000+01:00	posturesec-eks cluster encryption key
+2d5fd93e-398e-4cf1-aff9-b28eaaf74028	CUSTOMER	PendingDeletion	2026-12-28T12:57:28.614000+01:00	posturesec-eks cluster encryption key
+345852f6-3ad8-49ef-ae0d-d383220dfaf0	CUSTOMER	PendingDeletion	2026-12-31T21:42:13.242000+01:00	posturesec-eks cluster encryption key
+37c94b0e-ec9a-41b4-a0b0-32d9ee6ca98f	CUSTOMER	PendingDeletion	2026-12-27T22:09:51.595000+01:00	posturesec-eks cluster encryption key
+7c1c2d19-be4c-4551-ae1a-c51f05984f7a	CUSTOMER	PendingDeletion	2027-01-02T14:01:59.238000+01:00	PostureSec dev runtime secrets (Secrets Manager)
+993a64cb-9a8c-441b-bd7c-15aa4009b989	CUSTOMER	Enabled	None	PostureSec dev logs (EKS control plane, CloudTrail)
+bdc476a2-c613-4690-9dc6-4f876ddffb61	CUSTOMER	PendingDeletion	2027-01-02T14:10:15.918000+01:00	PostureSec dev EKS worker EBS volumes
+dc59ec82-3188-4746-8c93-7fdb536ce8ab	CUSTOMER	PendingDeletion	2026-12-28T08:52:07.047000+01:00	posturesec-eks cluster encryption key
+-- KMS aliases (customer):
+alias/posture/dev/logs	993a64cb-9a8c-441b-bd7c-15aa4009b989
+-- secrets (incl. planned deletion):
+posture/dev/database	2026-12-03T14:01:54.805000+01:00
+posture/dev/ghcr	2026-12-03T14:01:54.982000+01:00
+-- GuardDuty detectors:
+-- CloudTrail:
+True	2026-12-03T14:14:43.681000+01:00
+posturesec-dev-trail	posturesec-cloudtrail-955685857950	arn:aws:kms:us-east-1:955685857950:key/993a64cb-9a8c-441b-bd7c-15aa4009b989
+-- S3 buckets:
+posturesec-cloudtrail-955685857950	posturesec-tfstate-955685857950
+-- lock table:
+ACTIVE
+-- IAM admin path:
+posturesec-admin
+posturesec-admins
+posturesec-tf-deployer-lab
+posturesec-workload-boundary	posturesec-deployer-boundary
+-- ELB / endpoints / snapshots:
+== verify addendum 2026-12-03T13:17:54Z
+-- EKS describe:
+ResourceNotFoundException
+-- log groups /aws/eks:
+(none above = deleted)
+-- VPC vpc-0338a2fa0b810d71d:
+InvalidVpcID.NotFound
+-- secrets deletion schedule:
+posture/dev/database	2026-12-03T14:01:54.805000+01:00
+posture/dev/ghcr	2026-12-03T14:01:54.982000+01:00
+-- launch template lt-044d1644e0d9814ed:
+NotFound
+-- all tagged resources still present (Tagging API, us-east-1):
+arn:aws:ec2:us-east-1:955685857950:network-interface/eni-020d1c400ede3e308
+arn:aws:ec2:us-east-1:955685857950:network-interface/eni-0b84cdff03251e8ca
+arn:aws:kms:us-east-1:955685857950:key/7c1c2d19-be4c-4551-ae1a-c51f05984f7a
+arn:aws:payments::955685857950:payment-instrument:2ac00180-abe9-4718-99b5-d2771d3fdffa
+arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/database-Y7mbzk
+arn:aws:ec2:us-east-1:955685857950:instance/i-08216542433f68a20
+arn:aws:ec2:us-east-1:955685857950:launch-template/lt-01688ce77412df8c8
+arn:aws:ec2:us-east-1:955685857950:volume/vol-013af51eceff1f916
+arn:aws:kms:us-east-1:955685857950:key/00fd8f5f-94db-4a1e-bb09-18b3ac712c3f
+arn:aws:ec2:us-east-1:955685857950:network-interface/eni-05e3a7dafa61b45cc
+arn:aws:kms:us-east-1:955685857950:key/dc59ec82-3188-4746-8c93-7fdb536ce8ab
+arn:aws:kms:us-east-1:955685857950:key/37c94b0e-ec9a-41b4-a0b0-32d9ee6ca98f
+arn:aws:ec2:us-east-1:955685857950:network-interface/eni-09a15dca3a63217c5
+arn:aws:iam::955685857950:policy/posturesec-workload-boundary
+arn:aws:ec2:us-east-1:955685857950:volume/vol-0c34dd451a95e63d4
+arn:aws:iam::955685857950:policy/posturesec-deployer-boundary
+arn:aws:kms:us-east-1:955685857950:key/345852f6-3ad8-49ef-ae0d-d383220dfaf0
+arn:aws:cloudtrail:us-east-1:955685857950:trail/posturesec-dev-trail
+arn:aws:kms:us-east-1:955685857950:key/993a64cb-9a8c-441b-bd7c-15aa4009b989
+arn:aws:ec2:us-east-1:955685857950:volume/vol-0b125450f41f085f8
+arn:aws:kms:us-east-1:955685857950:key/bdc476a2-c613-4690-9dc6-4f876ddffb61
+arn:aws:secretsmanager:us-east-1:955685857950:secret:posture/dev/ghcr-Vd1Fwn
+arn:aws:ec2:us-east-1:955685857950:network-interface/eni-0cef715f358048226
+arn:aws:ec2:us-east-1:955685857950:volume/vol-0cd553404c8f10b99
+arn:aws:s3:::posturesec-cloudtrail-955685857950
+arn:aws:ec2:us-east-1:955685857950:volume/vol-05bb67355d4814abf
+arn:aws:ec2:us-east-1:955685857950:natgateway/nat-0befa3552ddae3c49
+arn:aws:kms:us-east-1:955685857950:key/2d5fd93e-398e-4cf1-aff9-b28eaaf74028
+arn:aws:ec2:us-east-1:955685857950:security-group/sg-006385651ec4f6585
+arn:aws:ec2:us-east-1:955685857950:volume/vol-0fe3e549108fc0653
+arn:aws:ec2:us-east-1:955685857950:instance/i-0a8714bace57c1de6
+arn:aws:ec2:us-east-1:955685857950:network-interface/eni-0e6d6c002a6a2ce4d
+-- PV volume tags:
+available	None	posturesec-db-pvc	pvc-247b280d-885b-4cdc-95de-7d6cbd9dcde7
+-- trail bucket versions:
+1000
+101
+-- direct checks of Tagging-API stale ARNs 2026-12-03T13:19:10Z:
+eni-020d1c400ede3e308: NotFound
+eni-0b84cdff03251e8ca: NotFound
+eni-05e3a7dafa61b45cc: NotFound
+eni-09a15dca3a63217c5: NotFound
+eni-0cef715f358048226: NotFound
+eni-0e6d6c002a6a2ce4d: NotFound
+sg-006385651ec4f6585: NotFound
+vol-05bb67355d4814abf: NotFound
+vol-0b125450f41f085f8: NotFound
+all ENIs in region:
+(end)
+
+== A3 2026-12-03T13:20:35Z account 955685857950
+cluster: ResourceNotFoundException
+running instances: []
+pre-delete: available	0	pvc-247b280d-885b-4cdc-95de-7d6cbd9dcde7
+delete-volume vol-0fe3e549108fc0653: OK
+wait volume-deleted: OK
+post-check: InvalidVolume.NotFound
+remaining volumes:
+vol-013af51eceff1f916	available	10	2026-12-01T18:54:38.323000+00:00
+vol-0c34dd451a95e63d4	available	10	2026-11-28T05:10:23.521000+00:00
+vol-0cd553404c8f10b99	available	10	2026-11-28T10:42:31.225000+00:00
+
+== Cost Explorer (UnblendedCost, daily, 2026-11-25..2026-12-03; 12-01..12-03 marked estimated by AWS)
+2026-11-25 0.00 
+2026-11-26 0.00 
+2026-11-27 0.47 
+2026-11-28 3.75 
+2026-11-29 0.05 
+2026-11-30 0.05 
+2026-12-01 33.58 estimated
+2026-12-02 4.09 estimated
+2026-12-03 3.51 estimated
+   29.00 AWS Business Support+
+   10.54 Amazon Elastic Container Service for Kubernetes
+    2.87 Tax
+    1.74 EC2 - Other
+    1.20 Amazon Elastic Compute Cloud - Compute
+    0.09 Amazon Virtual Private Cloud
+    0.05 AWS Key Management Service
+    0.01 AWS Secrets Manager
+    0.01 Amazon Simple Storage Service
