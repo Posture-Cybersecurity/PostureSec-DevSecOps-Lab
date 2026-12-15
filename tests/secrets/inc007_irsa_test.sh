@@ -37,7 +37,8 @@ print(json.dumps({"apiVersion": "v1", "kind": "Pod",
   "spec": {"serviceAccountName": "posturesec-secrets-reader", "restartPolicy": "Never",
     "containers": [{"name": "t", "image": "public.ecr.aws/aws-cli/aws-cli:2.17.0",
       "command": ["bash", "-c", os.environ["SCRIPT"]],
-      "securityContext": {"allowPrivilegeEscalation": False, "runAsNonRoot": True, "runAsUser": 1000}}]}}))')
+      "securityContext": {"allowPrivilegeEscalation": False, "runAsNonRoot": True, "runAsUser": 10001,
+        "capabilities": {"drop": ["ALL"]}, "seccompProfile": {"type": "RuntimeDefault"}}}]}}))')  # namespace enforces "restricted"
 
 if [ "${DRY_RUN:-0}" = 1 ]; then
   echo "$SPEC" | $K apply --dry-run=server -f -

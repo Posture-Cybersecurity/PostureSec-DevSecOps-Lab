@@ -48,7 +48,9 @@ app = [d for d in yaml.safe_load_all(open("k8s/posturesec.yaml")) if d]
 for d in app:
     name = d["metadata"]["name"]
     if d["kind"] == "Deployment" and name == "posturesec-db":
-        d["spec"]["template"]["spec"]["volumes"] = [{"name": "db-storage", "emptyDir": {}}]  # no EBS in kind
+        d["spec"]["template"]["spec"]["volumes"] = [  # no EBS in kind: swap only the PVC
+            {"name": "db-storage", "emptyDir": {}} if v["name"] == "db-storage" else v
+            for v in d["spec"]["template"]["spec"]["volumes"]]
         docs.append(d)
     elif d["kind"] == "Deployment" and name == "posturesec-backend":
         d["spec"]["replicas"] = 1
@@ -61,11 +63,15 @@ yaml.safe_dump_all(docs, sys.stdout)
 EOF
 $K -n posturesec wait --for=condition=Ready externalsecret/posturesec-db-secret externalsecret/ghcr-secret --timeout=120s >/dev/null
 
-keys=$($K -n posturesec get secret posturesec-db-secret -o jsonpath='{.data}' | $PY -c 'import json,sys; print(",".join(sorted(json.load(sys.stdin))))' | tr -d '')
-[ "$keys" = "POSTGRES_DB,POSTGRES_PASSWORD,POSTGRES_USER" ] || { echo "FAIL db secret keys: $keys"; exit 1; }
+keys=$($K -n posturesec get secret posturesec-db-secret -o jsonpath='{.data}' | $PY -c 'import json,sys; print(",".join(sorted(json.load(sys.stdin))))' | tr -d '
+')
+[ "$keys" = "POSTGRES_DB,POSTGRES_PASSWORD,POSTGRES_USER,backend.env" ] || { echo "FAIL db secret keys: $keys"; exit 1; }
 got=$($K -n posturesec get secret posturesec-db-secret -o jsonpath='{.data.POSTGRES_PASSWORD}' | base64 -d)
 [ "$got" = "$DBPW" ] || { echo "FAIL db password not propagated"; exit 1; }
-echo "PASS posturesec-db-secret: exactly 3 keys, value matches the remote secret"
+# backend.env is what the backend mounts as /app/.env (dotenv); compared, never printed.
+$K -n posturesec get secret posturesec-db-secret -o jsonpath='{.data.backend\.env}' | base64 -d | grep -qxF "DB_PASSWORD='$DBPW'" \
+  || { echo "FAIL backend.env does not carry the remote password"; exit 1; }
+echo "PASS posturesec-db-secret: exactly the 3 keys + rendered backend.env, values match the remote secret"
 
 [ "$($K -n posturesec get secret ghcr-secret -o jsonpath='{.type}')" = kubernetes.io/dockerconfigjson ] || { echo "FAIL ghcr type"; exit 1; }
 $K -n posturesec get secret ghcr-secret -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | $PY -c '
