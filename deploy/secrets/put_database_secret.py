@@ -25,11 +25,18 @@ def aws(*args):
 
 
 def main(argv):
+    r = aws("secretsmanager", "describe-secret", "--secret-id", SECRET_ID,
+            "--query", "{deleted: DeletedDate, stages: VersionIdsToStages}", "--output", "json")
+    if r.returncode != 0:
+        sys.exit(f"describe-secret failed (has `terraform apply` created the secret?): {r.stderr.strip()}")
+    meta = json.loads(r.stdout or "{}")
+    if meta.get("deleted"):
+        # A deleted secret keeps its last version during the recovery window, so it would
+        # look "not empty". Refuse instead: the fix is to wait, then terraform apply.
+        sys.exit(f"{SECRET_ID} is scheduled for deletion (deleted {meta['deleted']}; the name is "
+                 "released 7 days later). Nothing written. Wait for the window, run terraform apply, then re-run.")
     if "--if-empty" in argv:
-        r = aws("secretsmanager", "describe-secret", "--secret-id", SECRET_ID, "--query", "VersionIdsToStages", "--output", "json")
-        if r.returncode != 0:
-            sys.exit(f"describe-secret failed: {r.stderr.strip()}")
-        if json.loads(r.stdout or "null"):
+        if meta.get("stages"):
             print(f"{SECRET_ID} already has a value; not overwriting.")
             return 0
 

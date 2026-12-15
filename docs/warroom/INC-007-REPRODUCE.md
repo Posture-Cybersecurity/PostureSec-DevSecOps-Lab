@@ -271,6 +271,7 @@ Record what each command actually printed in a new evidence file under `docs/war
 | `a branch named … already exists` | branch and worktree exist | `cd "$R"`, do not recreate |
 | apply: secret `scheduled for deletion` | name still in its 7-day window | wait, or owner-approved purge |
 | `describe-secret failed` in 5.1 | step 4 not applied | apply first |
+| 5.1: `scheduled for deletion … Nothing written` (before 2026-12-15 the script wrongly said `already has a value`) | the secret is the deleted one from the last teardown, still in its 7-day window | wait for the date + 7 days, run step 4, then 5.1 |
 | step 3: `helm … no cached repo found` | a local Helm repo has no cached index | `helm repo update`, then re-run |
 | pods `ImagePullBackOff` / 401 | `ghcr-secret` not synced | step 5.2, then force-sync |
 | `posturesec-db` pod restarts during first start | initdb still running | the `startupProbe` allows 5 min; wait |
